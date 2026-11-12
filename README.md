@@ -33,7 +33,7 @@ vulnfollowup/
 
 - Guillermo Prat Astillero — Backend: data access, services and processes
 - Jorge González Gómez — Desktop / web client (Interface Development)
-- Yoel — Android app (Mobile development)
+- Yoel Carretero — Android app (Mobile development)
 
 ## Contributing
 
