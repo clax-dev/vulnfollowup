@@ -15,3 +15,22 @@ desktop.ini
 # Dependencias y compilados
 node_modules/
 target/
+.vscode/
+*.log
+
+# Configuración local de Spring (cada uno la suya)
+application-local.properties
+
+# Angular / Ionic (desktop-client)
+dist/
+www/
+.angular/
+
+# Android (android-app)
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+*.keystore
+*.jks
