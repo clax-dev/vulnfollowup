@@ -1,0 +1,13 @@
+# Somos tres en Windows: en el repo los saltos de línea van siempre en LF
+# y cada sistema los adapta al descargar. Así un PR no muestra un fichero
+# entero cambiado cuando solo se ha tocado una línea.
+* text=auto
+
+# Scripts que tienen que ir siempre con LF (si no, fallan en Linux o Docker)
+*.sh text eol=lf
+mvnw text eol=lf
+gradlew text eol=lf
+
+# Scripts de Windows, con CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf

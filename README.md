@@ -21,9 +21,20 @@ vulnfollowup/
     ├── sge/              ICT provider management process
     ├── digitalizacion/
     ├── sostenibilidad/
+    ├── di/ · android/    Wireframes, style guide, test scripts
+    ├── capturas/         Screenshots
+    ├── memoria/          Final report (PDF)
+    ├── DECISIONES.md     Technical decisions log (in Spanish)
+    ├── USO_IA.md         AI usage declaration (in Spanish)
     └── ROADMAP.md        Work plan (in Spanish)
 ```
 
 ## Team
 
-- Guillermo Prat Astillero
+- Guillermo Prat Astillero — Backend: data access, services and processes
+- Jorge González Gómez — Desktop / web client (Interface Development)
+- Yoel — Android app (Mobile development)
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) (team workflow, in Spanish).

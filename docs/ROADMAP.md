@@ -3,8 +3,12 @@
 Proyecto intermodular 2.º DAM · curso 2026-2027 · equipo de 3.
 Enunciado: el PDF del proyecto (los apartados citados aquí son los suyos).
 
-**Meta:** entregar en torno al 60 % antes de terminar el primer trimestre.
-**Pendiente de confirmar con el profesor:** la fecha exacta y qué cuenta como 60 %.
+**Entregas:**
+- **Entrega 1 · 11/12/2026:** 60 % del proyecto, sin defensa. Misma estructura que la final (repo, README, memoria con todas sus secciones), con menos contenido. Tag `v0.6` en `main`.
+- **Entrega 2 · febrero (fecha por confirmar):** 100 % + defensa. Tag `v1.0` en `main`.
+- Congelación 2 días antes de cada entrega: solo arreglos y documentación.
+
+**Pendiente de confirmar con el profesor:** qué cuenta como 60 % en cada módulo y la fecha de febrero.
 
 ---
 
@@ -22,14 +26,16 @@ Enunciado: el PDF del proyecto (los apartados citados aquí son los suyos).
 ## S0 · Organización
 
 - [x] Carpeta `vulnfollowup/` con la estructura del apartado 12.3 del PDF
+- [x] Repositorio en GitHub con ramas `main` y `develop`
+- [x] `CONTRIBUTING.md` (flujo de trabajo), plantillas de PR, issue y acta
 - [x] Generar el proyecto Spring Boot en `backend/` (Spring Initializr)
 - [ ] Generar el proyecto Ionic/Angular en `desktop-client/`
 - [ ] Generar el proyecto Android en `android-app/` (Android Studio)
-- [ ] Repositorio en GitHub + ramas `main` / `develop` / `feature/*`
+- [ ] Rama por defecto `develop`, solo squash merge y protección de ramas (Settings)
 - [ ] `README.md` (en inglés) y `.gitignore` en la raíz
 - [ ] Tablero de tareas (GitHub Projects)
 - [ ] Acta de reunión n.º 1 con el reparto de roles → `docs/ipe/`
-- [ ] `docs/DECISIONES.md` (qué decidimos y qué descartamos) y `docs/USO_IA.md`
+- [x] `docs/DECISIONES.md` (qué decidimos y qué descartamos) y `docs/USO_IA.md`
 
 **Por qué primero:** con 3 personas, sin orden nos pisamos el código. El acta y la planificación ya son entregables de IPE.
 
