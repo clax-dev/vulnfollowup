@@ -93,7 +93,7 @@ git checkout develop
 - `docs/ipe/actas/acta-NN.md`: un acta por reunión (copia la plantilla).
 - `docs/DECISIONES.md`: cada decisión técnica con las alternativas descartadas.
 - `docs/USO_IA.md`: cada uso de IA, en el mismo PR del trabajo.
-- Hoja de horas en `docs/ipe/`: cada uno apunta sus horas el día que trabaja.
+- `docs/ipe/horas/<tu-nombre>.csv`: una fila por sesión de trabajo (fecha, issue, tarea, horas), el mismo día y en el mismo PR de la tarea. Cada uno tiene su fichero para que no haya conflictos. Más detalle en `docs/ipe/horas/README.md`.
 
 ## Configuración del repo (solo el dueño, una vez)
 
