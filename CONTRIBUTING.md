@@ -6,7 +6,7 @@ Guía corta del flujo de trabajo del equipo (Jorge, Guille, Yoel). Si algo no es
 
 1. **Nadie sube nada directo a `main` ni a `develop`.** Todo entra por Pull Request (PR).
 2. **Una rama por tarea**, creada desde `develop` actualizado. Que dure 1-2 días como mucho.
-3. **Cada PR lo revisa y lo aprueba otra persona.** Solo se aprueba lo que se entiende: si no entiendes algo, preguntas en el PR. Así los tres nos sabemos la parte de los demás.
+3. **Cada PR lo revisan y lo aprueban los otros dos.** Sin las dos aprobaciones no se hace merge. Plazo para revisar: 24 h. Solo se aprueba lo que se entiende: si no entiendes algo, preguntas en el PR. Así los tres nos sabemos la parte de los demás.
 4. **Commits con formato** `tipo(ámbito): qué hace`, en inglés (ver abajo).
 5. **Nunca se suben contraseñas** ni ficheros generados (`target/`, `node_modules/`, `build/`, APK).
 
@@ -51,10 +51,10 @@ git commit -m "feat(di): add login page layout"
 git push -u origin feature/di-login-page     # la primera vez; luego solo: git push
 ```
 
-4. En GitHub sale **Compare & pull request** → base: `develop` → rellenas la plantilla (qué hace, `Closes #N`, cómo probarlo) → **Create pull request** → en *Reviewers* eliges a un compañero.
-5. **El revisor** va a *Files changed*, lo prueba en su PC si hace falta (`git fetch` + `git checkout feature/la-rama`), comenta y pulsa **Review changes → Approve** (o *Request changes* si hay que arreglar algo).
+4. En GitHub sale **Compare & pull request** → base: `develop` → rellenas la plantilla (qué hace, `Closes #N`, cómo probarlo) → **Create pull request** → en *Reviewers* pones a **los otros dos**.
+5. **Cada revisor** va a *Files changed*, lo prueba en su PC si hace falta (`git fetch` + `git checkout feature/la-rama`), comenta y pulsa **Review changes → Approve** (o *Request changes* si hay que arreglar algo).
 6. **Si te piden cambios**: los haces en la misma rama, `commit` + `push`, y el PR se actualiza solo.
-7. **Con la aprobación**, el autor pulsa **Squash and merge**. En `develop` queda un solo commit con el título del PR.
+7. **Con las dos aprobaciones**, el autor pulsa **Squash and merge**. En `develop` queda un solo commit con el título del PR.
 8. Vuelves a `develop` y actualizas: `git checkout develop && git pull`.
 
 Si mientras trabajas `develop` ha avanzado: `git checkout develop && git pull && git checkout tu-rama && git merge develop`.
@@ -100,4 +100,4 @@ git checkout develop
 En *Settings* del repo:
 - **General → Default branch** → `develop`.
 - **General → Pull Requests** → dejar solo *Allow squash merging* y marcar *Automatically delete head branches*.
-- **Branches → Add branch protection rule** para `main` y para `develop`: *Require a pull request before merging*, *Require approvals: 1*, *Do not allow bypassing the above settings*. En un repo privado esto solo funciona con GitHub Pro (gratis con el Student Developer Pack). Sin Pro, las normas se cumplen igual, por acuerdo.
+- **Branches → Add branch protection rule** para `main` y para `develop`: *Require a pull request before merging*, *Require approvals: 2*, *Do not allow bypassing the above settings*. En un repo privado esto solo funciona con GitHub Pro (gratis con el Student Developer Pack). Sin Pro, las normas se cumplen igual, por acuerdo.
