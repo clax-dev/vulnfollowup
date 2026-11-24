@@ -5,7 +5,7 @@
 
 ## Resumen
 
-El backend está en fase de diseño. Existe el proyecto Spring Boot generado, sin código propio. Se ha analizado el enunciado y hecho un primer borrador del modelo de datos, que todavía hay que limpiar y validar.
+El modelo de datos está pasado a SQL y el backend conecta con PostgreSQL en local, creando las tablas al arrancar. Todavía no hay código Java propio. El diagrama sigue siendo un borrador, por detrás del SQL.
 
 ## Avance 1: creación del proyecto
 
@@ -32,7 +32,7 @@ El proyecto incluye las dependencias de Data JPA, Security, Validation, Web MVC 
 | `JAVA_HOME` apunta a JDK 21, y JDK 25 está instalado aparte | Hay que cambiarlo antes de compilar |
 | `feature/db-setup` está 2 commits por detrás de `develop` y no tiene trabajo propio | Hay que actualizarla antes de empezar |
 
-Se planteó usar primero PostgreSQL local y añadir Docker después. No se ha configurado nada todavía.
+Se decidió usar primero PostgreSQL local y añadir Docker después.
 
 ## Avance 3: diseño de la base de datos
 
@@ -54,23 +54,23 @@ Entidades del enunciado (pág. 6): roles, usuarios, activos, proveedores, vulner
 
 ### Relaciones
 
-| Relación                                  | Tipo | Porqué                                                                                                                                                                                        |
-|-------------------------------------------|------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `users` → `roles`                         | N:1  | Usuarios han de tener un rol (se conecta con el ID)                                                                                                                                           |
-| `assets` → `users` (responsable)          | N:1  | Un responsable asignado a los inventarios donde hace su respectiva funcion                                                                                                                    |
-| `comments` → `users`                      | N:1  | Usuarios documentan a través de comentarios el trabajo que van realizando (tanto en progreso, correción etc)                                                                                  |
-| `audit_logs` → `users`                    | N:1  | Usuario está asignado al historial de los cambios para ir documentando todo y que quede un registro                                                                                           |
-| `assets` → `providers`                    | N:1  | El inventario enlazado                                                                                                                                                                        |
-| `comments` → `vulnerabilities`            | N:1  | Progreso documentado para las vulnerabilidades, sirve de seguimiento del progreso. 1 vulnerabilidad puede tener muchos comentarios con el fin de que el registro sea el mas elaborado posible |
-| `vulnerabilities` ↔ `assets`              | N:M  | Los inventarios pueden tener muchas vulnerabilidades a la vez, debe contemplarse esta posibilidad, una misma vulnerabilidad a su vez, puede atacar a varios inventarios.                      |
-| `cvss_assessments` - `vulnerabilities`    | 1:1  | Proporciona mas infromación sobre la vulnerabilidad                                                                                                                                           |
-| `vulnerabilities` → `users` (responsable) | N:1  | Usuario asignado al chequeo de las vulnerabilidades y su debida intervención para su arreglo                                                                                                  |
+| Relación | Tipo | Porqué |
+|---|---|---|
+| `users` → `roles` | N:1 | Cada usuario ha de tener un rol (se conecta con el ID). Un mismo rol lo pueden tener muchos usuarios |
+| `assets` → `users` (responsable) | N:1 | Cada activo tiene un responsable asignado. Un responsable puede tener muchos activos |
+| `comments` → `users` | N:1 | Los usuarios documentan en comentarios el trabajo que van realizando (progreso, corrección, etc.). Cada comentario lo escribe un solo usuario y un usuario puede escribir muchos |
+| `audit_logs` → `users` | N:1 | Cada registro guarda qué usuario hizo el cambio, para que quede constancia. Un usuario puede tener muchos cambios registrados |
+| `assets` → `providers` | N:1 | Un proveedor puede prestar muchos activos. Cada activo lo presta como mucho un proveedor, o ninguno si es propio |
+| `comments` → `vulnerabilities` | N:1 | Sirve de seguimiento del progreso. Una vulnerabilidad puede tener muchos comentarios, para que el registro sea lo más elaborado posible, y cada comentario trata de una sola vulnerabilidad |
+| `vulnerabilities` ↔ `assets` | N:M | Un activo puede tener muchas vulnerabilidades a la vez y una misma vulnerabilidad puede afectar a varios activos |
+| `cvss_assessments` - `vulnerabilities` | 1:1 | Indica la gravedad técnica de la vulnerabilidad (versión, vector, puntuación y severidad). Cada vulnerabilidad tiene como mucho una valoración y cada valoración es de una sola vulnerabilidad |
+| `vulnerabilities` → `users` (responsable) | N:1 | Cada vulnerabilidad tiene como mucho un usuario asignado para revisarla y arreglarla. Un usuario puede tener muchas vulnerabilidades asignadas |
 
 ### Esquema de las tablas
 
 ![Diagrama de tablas y relaciones](diagrama-er.png)
 
-Borrador. Las columnas en rojo son las que hay que quitar. El código para dbdiagram está en [diagrama-er.dbml](diagrama-er.dbml).
+Borrador anterior al SQL: las columnas en rojo ya no están en `schema.sql`, que es la versión vigente. El código para dbdiagram está en [diagrama-er.dbml](diagrama-er.dbml).
 
 ### Decisiones tomadas
 
@@ -88,19 +88,76 @@ Pendientes de pasar a `docs/DECISIONES.md`.
 
 ### Pendiente en el modelo
 
-- [ ] Quitar las columnas marcadas como `SOBRA` en el borrador
-- [ ] Poner los 4 estados de vulnerabilidad y los 5 niveles de severidad
-- [ ] Renombrar `riesgo` a `criticidad` y separar el contrato de la fecha de revisión
-- [ ] Decidir qué columnas son obligatorias y cuáles únicas
-- [ ] Añadir la columna para `@Version`
+Hecho en `schema.sql`:
+
+- [x] Quitar las columnas que sobraban
+- [x] Poner los 4 estados de vulnerabilidad y los 5 niveles de severidad
+- [x] Renombrar `riesgo` a `criticidad` y separar el contrato de la fecha de revisión
+- [x] Poner columnas obligatorias y únicas
+- [x] Añadir la columna para `@Version`
+
+Por hacer:
+
+- [ ] Actualizar el diagrama para que coincida con `schema.sql`
 - [ ] Unificar el idioma de los nombres (el contrato acuerda JSON en inglés y camelCase)
-- [ ] Rehacer el diagrama desde cero con `problema.md`
+- [ ] Rehacer el diagrama desde cero con `../problema.md`
+
+## Avance 4: conexión con PostgreSQL
+
+Por dónde pasa el dato: Spring lee la configuración, HikariCP abre las conexiones y el driver JDBC habla con PostgreSQL en el puerto 5432.
+
+### Usuario y base de datos
+
+Se crean una sola vez en cada PC, porque el backend necesita que existan para conectarse:
+
+- Usuario `vulnfollowup`, sin permisos de administrador (mínimo privilegio).
+- Base de datos `vulnfollowup`, de la que es dueño ese usuario.
+
+### Configuración
+
+| Archivo | Para qué sirve | ¿Se sube? |
+|---|---|---|
+| `application.properties` | Dirección de la base, usuario y scripts de arranque | Sí |
+| `application-local.properties` | La contraseña de cada uno | No, está en `.gitignore` |
+| `application-local.properties.example` | Plantilla vacía para el equipo | Sí |
+
+`ddl-auto=validate`: Hibernate comprueba que las tablas coinciden con las entidades, pero no las crea.
+
+### Scripts SQL (`backend/sql`)
+
+| Archivo | Qué hace | Cuándo se ejecuta |
+|---|---|---|
+| `schema.sql` | Crea las tablas que falten (`CREATE TABLE IF NOT EXISTS`) | En cada arranque |
+| `data.sql` | Inserta los roles si no están (`ON CONFLICT DO NOTHING`) | En cada arranque, después |
+| `reset.sql` | Borra todas las tablas | Solo a mano |
+
+Los `DROP` están aparte porque, si los ejecutara Spring, se perderían los datos en cada arranque. Los otros dos son idempotentes: se pueden repetir sin cambiar el resultado.
+
+Reglas de borrado:
+
+| Regla | Dónde | Motivo |
+|---|---|---|
+| `CASCADE` | Valoración, comentarios y tabla intermedia, al borrar una vulnerabilidad | No tienen sentido sin ella |
+| `SET NULL` | Proveedor del activo y responsable de la vulnerabilidad | Quedan sin asignar |
+| `RESTRICT` | Usuarios, roles y activos en uso | Evita perder historial |
+
+Limitaciones: `IF NOT EXISTS` no modifica una tabla que ya existe, y la ruta `file:sql/` obliga a arrancar desde `backend`.
+
+### Errores detectados y corregidos
+
+- Contraseña distinta en PostgreSQL y en `application-local.properties`.
+- Ruta `classpath:` cuando los scripts están fuera de `resources`. Se cambió a `file:`.
+- Ejecutar `mvnw` desde la raíz en vez de desde `backend`.
+
+### Comprobación
+
+`mvnw test` pasa con la base conectada, también con las tablas ya creadas.
 
 ## Estado de las tareas de backend
 
 | Issue | Estado |
 |---|---|
-| #6 PostgreSQL y conexión | Sin empezar; entorno revisado |
+| #6 PostgreSQL y conexión | En curso; conexión local hecha, faltan Docker y el README |
 | #8 Diagrama entidad-relación | En curso; borrador sin validar |
 | #7 Contrato de la API | Sin empezar |
 
@@ -108,13 +165,13 @@ Pendientes de pasar a `docs/DECISIONES.md`.
 
 | Fecha | Persona | Herramienta | Para qué | Qué se revisó o corrigió |
 |---|---|---|---|---|
-| 24/11/2026 | Guillermo | Claude | Analizar el enunciado, revisar el modelo de datos y completar columnas y conexiones del borrador E-R, dibujar la imagen del diagrama y redactar esta documentación, salvo el porqué de las relaciones | _(completar por Guillermo al rehacer el diagrama)_ |
+| 24/11/2026 | Guillermo | Claude | Analizar el enunciado, revisar el modelo de datos y completar columnas y conexiones del borrador E-R, dibujar la imagen del diagrama y redactar esta documentación, y corregir el porqué de las relaciones, escrito primero por Guillermo. También: proponer el SQL, separarlo en tres archivos, guiar la configuración y diagnosticar los errores de conexión | _(completar por Guillermo al rehacer el diagrama)_ |
 
 ## Próximos pasos
 
-1. Resolver `problema.md` sin mirar el borrador y comparar.
-2. Cerrar el diagrama (#8) y el script SQL.
-3. Conectar el backend con PostgreSQL (#6).
-4. Preparar el contrato de la API con Jorge y Yoel (#7).
+1. Empezar el backend: entidad `Asset` hasta `GET /api/assets`.
+2. Preparar el contrato de la API con Jorge y Yoel (#7).
+3. Actualizar el diagrama (#8) y resolver `../problema.md`.
+4. Añadir `docker-compose.yml` y el README para cerrar la #6.
 5. Confirmar con el profesor qué cuenta como 60 % en la entrega del 11/12.
 6. Registrar las horas en `docs/ipe/horas/guille.csv`, que solo tiene la cabecera.
