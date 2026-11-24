@@ -41,8 +41,8 @@ Enunciado: el PDF del proyecto (los apartados citados aquí son los suyos).
 
 ## S1 · Diseño
 
-- [ ] Diagrama entidad-relación
-- [ ] Script SQL de creación (incluida la tabla de proveedores) → `database/`
+- [x] Diagrama entidad-relación
+- [x] Script SQL de creación (incluida la tabla de proveedores) → `backend/sql/`
 - [ ] Datos de prueba → `data/`
   - [ ] JSON con 20 o más vulnerabilidades
   - [ ] Otro JSON con errores a propósito (para la demo del rollback)

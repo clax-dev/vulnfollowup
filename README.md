@@ -29,6 +29,29 @@ vulnfollowup/
     └── ROADMAP.md        Work plan (in Spanish)
 ```
 
+## Running the backend (local)
+
+Requirements: JDK 25 and PostgreSQL (tested with version 18).
+
+1. Create the database user and the database, once per computer. Connect with `psql -U postgres -h localhost` and run:
+
+   ```sql
+   CREATE ROLE vulnfollowup LOGIN;
+   \password vulnfollowup
+   CREATE DATABASE vulnfollowup OWNER vulnfollowup;
+   ```
+
+2. In `backend/src/main/resources/`, copy `application-local.properties.example` to `application-local.properties` and write the password chosen in step 1. This file is ignored by git.
+3. Make sure `JAVA_HOME` points to JDK 25 and start the backend **from the `backend` folder**:
+
+   ```powershell
+   cd backend
+   .\mvnw.cmd spring-boot:run
+   ```
+
+The tables and the three roles are created on startup. `backend/sql/reset.sql` drops every table: run it by hand only.
+Docker Compose support is planned (#6).
+
 ## Team
 
 - Guillermo Prat Astillero — Backend: data access, services and processes

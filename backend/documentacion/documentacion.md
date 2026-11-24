@@ -78,7 +78,7 @@ Borrador anterior al SQL: las columnas en rojo ya no están en `schema.sql`, que
 2. **La clave del proveedor va en `assets`**, porque es el lado de "muchos".
 3. **El ADMIN puede leer los comentarios, pero no editarlos**, porque escribiría en nombre de otra persona. Es una regla de permisos del backend.
 
-Pendientes de pasar a `docs/DECISIONES.md`.
+La 1 y lo decidido sobre proveedor y responsable están en `docs/DECISIONES.md` (D-002 y D-003).
 
 ### Errores detectados y corregidos
 
@@ -157,7 +157,7 @@ Limitaciones: `IF NOT EXISTS` no modifica una tabla que ya existe, y la ruta `fi
 
 | Issue | Estado |
 |---|---|
-| #6 PostgreSQL y conexión | En curso; conexión local hecha, faltan Docker y el README |
+| #6 PostgreSQL y conexión | En curso; conexión local y README hechos, falta Docker |
 | #8 Diagrama entidad-relación | En curso; borrador sin validar |
 | #7 Contrato de la API | Sin empezar |
 
@@ -172,6 +172,6 @@ Limitaciones: `IF NOT EXISTS` no modifica una tabla que ya existe, y la ruta `fi
 1. Empezar el backend: entidad `Asset` hasta `GET /api/assets`.
 2. Preparar el contrato de la API con Jorge y Yoel (#7).
 3. Actualizar el diagrama (#8) y resolver `../problema.md`.
-4. Añadir `docker-compose.yml` y el README para cerrar la #6.
+4. Añadir `docker-compose.yml` para cerrar la #6.
 5. Confirmar con el profesor qué cuenta como 60 % en la entrega del 11/12.
 6. Registrar las horas en `docs/ipe/horas/guille.csv`, que solo tiene la cabecera.
