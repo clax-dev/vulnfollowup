@@ -5,7 +5,7 @@
 
 ## Resumen
 
-El modelo de datos está pasado a SQL y el backend conecta con PostgreSQL en local, creando las tablas al arrancar. Todavía no hay código Java propio. El diagrama sigue siendo un borrador, por detrás del SQL.
+El modelo de datos está pasado a SQL y el backend conecta con PostgreSQL en local, creando las tablas al arrancar. Ya hay código Java propio: la estructura de capas y las entidades JPA de las 9 tablas, comprobadas al arrancar con `ddl-auto=validate`. El diagrama sigue siendo un borrador, por detrás del SQL.
 
 ## Avance 1: creación del proyecto
 
@@ -153,6 +153,128 @@ Limitaciones: `IF NOT EXISTS` no modifica una tabla que ya existe, y la ruta `fi
 
 `mvnw test` pasa con la base conectada, también con las tablas ya creadas.
 
+## Avance 5: capas del backend y primeras entidades
+
+### Capas
+
+Cada capa solo usa la de debajo. El dato de una petición baja y la respuesta sube:
+
+| Capa (paquete) | Qué hace | Ejemplo |
+|---|---|---|
+| `security` | Comprueba quién eres y qué rol tienes antes de entrar | Un VIEWER no puede cambiar estados |
+| `controller` | Recibe la petición HTTP y devuelve la respuesta con su código | `PATCH /api/vulnerabilities/12/status` → 200 o 409 |
+| `dto` | Lo que entra y sale por la API, separado de las tablas | `VulnerabilityResponse` sin datos internos |
+| `service` | Las reglas del negocio y las transacciones | No se puede pasar de OPEN a CLOSED |
+| `repository` | Lee y guarda entidades en la base | `findByStatus(OPEN)` |
+| `entity` | Una clase por tabla: una instancia es una fila | `Vulnerability` ↔ `vulnerabilities` |
+
+Las transiciones de estado se validan en el Service: si no están permitidas lanza una excepción y un `@RestControllerAdvice` la convierte en **409 Conflict**. La base de datos protege que los datos sean válidos; el Service protege que los cambios sean válidos.
+
+### Entidades creadas (`entity/`)
+
+| Clase | Tabla | Relaciones |
+|---|---|---|
+| `Role` + enum `RoleName` | `roles` | — |
+| `AppUser` | `users` | N:1 con `Role` (`tipo_rol`, obligatorio) |
+| `Vulnerability` + enum `VulnerabilityStatus` | `vulnerabilities` | N:1 con `AppUser` (`responsable`, opcional) |
+| `Provider` + enum `Criticality` | `providers` | — |
+| `Asset` + enum `AssetStatus` | `assets` | N:1 con `AppUser` (`responsable`, obligatorio) y N:1 con `Provider` (`proveedor`, opcional) |
+| (sin clase propia) | `vulnerability_asset` | N:M entre `Vulnerability` y `Asset`, mapeada desde `Vulnerability` con `@ManyToMany` |
+| `CvssAssessment` + enum `Severity` | `cvss_assessments` | 1:1 con `Vulnerability` (`vulnerabilidad`, obligatoria y única) |
+| `Comment` + enum `CommentType` | `comments` | N:1 con `Vulnerability` y N:1 con `AppUser` (autor) |
+| `AuditLog` | `audit_logs` | N:1 con `AppUser` (quién hizo el cambio) |
+
+Se empezó por las tablas de las que dependen las demás: no se puede mapear el responsable de una vulnerabilidad sin tener antes el usuario, ni el usuario sin el rol.
+
+### Decisiones tomadas
+
+| Decisión | Motivo | Alternativa descartada |
+|---|---|---|
+| Columnas en español en la base y atributos en inglés en Java, unidos con `@Column(name = ...)` | No hay que rehacer `schema.sql` ni el diagrama | Renombrar las columnas a inglés |
+| Clase en singular y tabla en plural (`Vulnerability` → `vulnerabilities`) | Una entidad representa una fila | Clase en plural |
+| Enums guardados como texto (`EnumType.STRING`) | Se guarda `OPEN`, que es lo que exige el CHECK | `ORDINAL`: guarda 0, 1, 2 y rompe el CHECK |
+| `columnDefinition = "TEXT"` en descripción y referencias | Sin él, `validate` espera `varchar(255)` y falla | `@Lob`: en PostgreSQL usa otro tipo de almacenamiento |
+| `Instant` para `TIMESTAMPTZ` y `LocalDate` para `DATE` | Son los tipos Java equivalentes | `LocalDateTime`: pierde la zona horaria |
+| La fecha de alta de una vulnerabilidad la pone el backend (`@PrePersist`) | Hibernate envía NULL y el `DEFAULT now()` no llega a actuar | `@CreationTimestamp`: solo existe en Hibernate |
+| `@Version` sin setter en `Vulnerability` | Hibernate la sube en cada cambio y detecta el *lost update* | Manejarla a mano |
+| Constructor vacío `protected` y otro público con los campos obligatorios | JPA necesita el vacío; el público impide crear objetos incompletos | Constructor vacío público |
+| Relaciones `@ManyToOne` con carga `LAZY` | El dato relacionado solo se lee si se usa | `EAGER`, el valor por defecto: consultas de más |
+| Relaciones en un solo sentido (el usuario no tiene la lista de sus vulnerabilidades) | Esa lista se saca con una consulta en el Repository | Relación en los dos sentidos: solo si algún caso de uso la necesita |
+| Entidad `AppUser` en lugar de `User` | Spring Security ya tiene una clase `User` | Usar `User` y escribir nombres completos en la capa de seguridad |
+| `owner` en `Asset` y `assignee` en `Vulnerability`, aunque las dos columnas se llamen `responsable` | Son papeles distintos: dueño del activo y persona que arregla el fallo | Llamar igual a los dos |
+| `tipo_asset` y `entorno` como texto libre | `schema.sql` no limita sus valores | Enum con su CHECK (pendiente de decidir) |
+| `Role` sin constructor público ni setters | Los roles los carga `data.sql`; la aplicación solo los lee | — |
+| La contraseña se llama `passwordHash` y el hash lo calcula el Service con BCrypt | El nombre deja claro que nunca hay texto plano | — |
+| `vulnerability_asset` sin entidad propia, con `@ManyToMany` + `@JoinTable` | La tabla solo guarda las dos claves foráneas | Entidad `VulnerabilityAsset` con clave compuesta: solo hace falta si la relación tiene datos propios (por ejemplo, un estado distinto en cada activo) |
+| `getAssets()` de solo lectura; para cambiar la lista, `addAsset` / `removeAsset` | Nadie puede vaciar o sustituir el `Set` desde fuera. Si algún día hay reglas al asociar un activo, van en esos dos métodos | Devolver el `Set` tal cual |
+| `Set` en lugar de `List` para los activos | Hibernate inserta o borra solo la fila que cambia | `List`: borra todas las filas de esa vulnerabilidad y las vuelve a insertar |
+
+### Cómo funciona la relación N:M entre vulnerabilidades y activos
+
+**Dónde está en el código:** `entity/Vulnerability.java`, líneas 72-77 (el campo es la línea 77). Los métodos para usarlo están en las líneas 167-177.
+
+```java
+@ManyToMany(fetch = FetchType.LAZY)
+@JoinTable(
+        name = "vulnerability_asset",                    // tabla intermedia
+        joinColumns = @JoinColumn(name = "vulnerabilidad"),  // columna que apunta a esta vulnerabilidad
+        inverseJoinColumns = @JoinColumn(name = "activo"))   // columna que apunta al activo
+private Set<Asset> assets = new HashSet<>();
+```
+
+**La idea clave:** en Java los activos están *dentro* de la vulnerabilidad (un `Set<Asset>`), pero en la base la tabla `vulnerabilities` **no tiene ninguna columna `assets`**. Las parejas se guardan aparte, en `vulnerability_asset`. `@JoinTable` le dice a Hibernate cómo pasar de una forma a la otra, en los dos sentidos.
+
+| Sentido | Qué escribe el programador | Qué SQL lanza Hibernate |
+|---|---|---|
+| Leer | `vulnerability.getAssets()` | `SELECT a.* FROM assets a JOIN vulnerability_asset va ON va.activo = a.id WHERE va.vulnerabilidad = ?`. Es `LAZY`: se ejecuta al llamar al método, no al cargar la vulnerabilidad |
+| Añadir | `vulnerability.addAsset(asset)` | `INSERT INTO vulnerability_asset (vulnerabilidad, activo) VALUES (?, ?)` al hacer commit |
+| Quitar | `vulnerability.removeAsset(asset)` | `DELETE FROM vulnerability_asset WHERE vulnerabilidad = ? AND activo = ?` al hacer commit |
+
+**Por qué no hace falta escribir el `INSERT`:** dentro de una transacción (`@Transactional` en el Service), Hibernate apunta las entidades que carga y guarda una foto de cómo estaban. Al hacer commit compara la foto con el estado actual (*dirty checking*) y lanza solo el SQL de las diferencias. El programador describe el estado que quiere y Hibernate calcula las operaciones.
+
+```
+Service (@Transactional)
+  │ vulnerabilityRepository.findById(7) ──► SELECT ──► entidad vigilada + foto del Set {1, 2}
+  │ vulnerability.addAsset(asset3)          (solo cambia el objeto en memoria: {1, 2, 3})
+  ▼ commit ──► compara {1, 2} con {1, 2, 3} ──► INSERT INTO vulnerability_asset (7, 3)
+```
+
+**⚠ Cuándo no funciona:**
+
+- **Fuera de una transacción**, o con un objeto que Hibernate no está vigilando (por ejemplo, uno construido a partir de un DTO en vez de cargado con el Repository): no se guarda nada.
+- **`getAssets()` fuera de la transacción:** al ser `LAZY`, la conexión ya está cerrada y salta `LazyInitializationException`. Por eso la conversión de entidad a DTO se hace en el Service, no en el Controller.
+- **`getAssets().add(...)`:** lanza `UnsupportedOperationException`, porque el `Set` que devuelve es de solo lectura. Hay que usar `addAsset`.
+
+Para ver el SQL que genera Hibernate: `spring.jpa.show-sql=true` en `application-local.properties`.
+
+### Comprobación (01/12/2026)
+
+Se arrancó el backend con `mvnw spring-boot:run` desde `backend`, con las 9 entidades y `ddl-auto=validate`:
+
+| Línea del log | Qué demuestra |
+|---|---|
+| `HikariPool-1 - Start completed` | Conecta con PostgreSQL 18.3 en el puerto 5432 |
+| `Initialized JPA EntityManagerFactory` | Hibernate comparó cada entidad con su tabla y no encontró diferencias. Si faltara una columna o no coincidiera un tipo, el arranque se pararía aquí |
+| `Found 0 JPA repository interfaces` | Todavía no hay repositories (es el siguiente paso) |
+| `Tomcat started on port 8080` y `Started VulnfollowupApplication in 5.068 seconds` | La aplicación queda levantada |
+
+Avisos que quedan pendientes:
+
+- `spring.jpa.open-in-view is enabled by default`: deja la conexión abierta hasta que termina la respuesta HTTP. Así se esconde la `LazyInitializationException` del Controller y se gastan conexiones. Hay que decidir si se desactiva.
+- `Using generated security password`: Spring Security crea un usuario de prueba porque aún no hay configuración de seguridad. Desaparece al configurar el login, pero mientras tanto escribe una contraseña en el log.
+
+### Errores detectados y corregidos
+
+- La clase se llamaba `vulnerabilities`, en plural y minúscula. Se renombró a `Vulnerability`, y el archivo se cambió con ella.
+- La entidad de usuario se llamaba `User` y chocaba con Spring Security. Se renombró a `AppUser`.
+
+### Pendiente
+
+- [x] Compilar y arrancar con `ddl-auto=validate` para comprobar que cada entidad coincide con su tabla.
+- [x] Relación N:M entre `Vulnerability` y `Asset` (`vulnerability_asset`).
+- [x] Entidades `CvssAssessment`, `Comment` y `AuditLog`.
+- [ ] Decidir si `entorno` y `tipo_asset` pasan a valores cerrados.
+
 ## Estado de las tareas de backend
 
 | Issue | Estado |
@@ -163,13 +285,15 @@ Limitaciones: `IF NOT EXISTS` no modifica una tabla que ya existe, y la ruta `fi
 
 ## Uso de IA (para `docs/USO_IA.md`)
 
-| Fecha | Persona | Herramienta | Para qué | Qué se revisó o corrigió |
-|---|---|---|---|---|
-| 24/11/2026 | Guillermo | Claude | Analizar el enunciado, revisar el modelo de datos y completar columnas y conexiones del borrador E-R, dibujar la imagen del diagrama y redactar esta documentación, y corregir el porqué de las relaciones, escrito primero por Guillermo. También: proponer el SQL, separarlo en tres archivos, guiar la configuración y diagnosticar los errores de conexión | _(completar por Guillermo al rehacer el diagrama)_ |
+| Fecha | Persona | Herramienta | Para qué                                                                                                                                                                                                                                                                                                                                                       | Qué se revisó o corrigió                                                                                                                                                                                                                         |
+|---|---|---|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 24/11/2026 | Guillermo | Claude | Analizar el enunciado, revisar el modelo de datos y completar columnas y conexiones del borrador E-R, dibujar la imagen del diagrama y redactar esta documentación, y corregir el porqué de las relaciones, escrito primero por Guillermo. También: proponer el SQL, separarlo en tres archivos, guiar la configuración y diagnosticar los errores de conexión | _(completar por Guillermo al rehacer el diagrama)_                                                                                                                                                                                               |
+| 30/11/2026 | Guillermo | Claude | Explicar las capas del backend, proponer y escribir las entidades JPA (`Role`, `AppUser`, `Vulnerability`, `Provider`, `Asset` y sus enums) y redactar el avance 5                                                                                                                                                                                             | Guillermo revisó cada entidad antes de pasar a la siguiente, decidió validar las transiciones en el Service y renombrar `User` a `AppUser`, y añadió comentarios a los campos de cada entidad.                                                   |
+| 01/12/2026 | Guillermo | Claude | Repasar qué consultas necesita cada Repository; explicar para que casos utilizar DTO request y response, mapper y Jackson (hecho automaticamente por hibernate); actualizar la documentación siguiendo los matices de Guillermo; arrancar el backend para validar las entidades y documentar la comprobación                                                   | Guillermo decidió la estrcutura de para cada DTO diferente un paquete y decidió no crear entidad para `vulnerability_asset` si no que hacer un apartado para Asset en Vulnerability e introducir ahí la tabla intermedia. _(seguir completando)_ |
 
 ## Próximos pasos
 
-1. Empezar el backend: entidad `Asset` hasta `GET /api/assets`.
+1. Entidades terminadas y validadas contra `schema.sql` (01/12). Siguiente: los DTOs, con `Provider` como piloto, y después los repositories hasta `GET /api/assets`.
 2. Preparar el contrato de la API con Jorge y Yoel (#7).
 3. Actualizar el diagrama (#8) y resolver `../problema.md`.
 4. Añadir `docker-compose.yml` para cerrar la #6.

@@ -1,2 +1,2 @@
-# Tu contrasena de PostgreSQL local (mas adelante, Docker)
+# Tu contraseña de PostgreSQL local (mas adelante, Docker)
 spring.datasource.password=
