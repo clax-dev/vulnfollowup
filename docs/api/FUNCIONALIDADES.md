@@ -14,6 +14,10 @@ El porqué de cada decisión está en [DECISIONES.md](../DECISIONES.md).
 - Si el usuario no tiene el rol necesario: **403**. Los roles se comprueban en la capa de seguridad, antes de llegar al controller.
 - Si lo que se pide en la URL no existe (`/api/assets/7`): **404**.
 - Si un dato del cuerpo de la petición es incorrecto (un campo vacío, o un responsable que no existe): **400**.
+- Si la petición choca con lo que ya hay (un CVE repetido, o alguien ha modificado el registro mientras tanto): **409**.
+- Todos los errores llegan en el mismo formato, `ProblemDetail` (D-016).
+
+Cómo usar la API paso a paso, con ejemplos: [GUIA_API.md](GUIA_API.md).
 
 | Rol | Resumen |
 |---|---|
@@ -31,7 +35,7 @@ Los usuarios se cargan con el script SQL; la API no los gestiona de momento (D-0
 | Ver un proveedor | Todos | `GET /api/providers/{id}` | Propuesto |
 | Registrar un proveedor | ADMIN | `POST /api/providers` | Del enunciado |
 | Editar un proveedor | ADMIN | `PUT /api/providers/{id}` | Propuesto |
-| Informe de vulnerabilidades pendientes | Todos | `GET /api/providers/{id}/report` | Del enunciado (pendiente) |
+| Informe de vulnerabilidades pendientes | Todos | `GET /api/providers/{id}/report` | Del enunciado (pendiente, D-016) |
 
 Reglas:
 - Los proveedores no se borran: el enunciado solo pide alta, consulta y edición (apartado 11.5).
@@ -65,9 +69,43 @@ Reglas (D-009):
 - Los comentarios no se editan, no se borran y no se ocultan: son la evidencia de cómo se resolvió la vulnerabilidad.
 - Si la vulnerabilidad no existe: 404. Si existe y no tiene comentarios: lista vacía.
 
-## Pendiente de documentar
+## Login
 
-- Vulnerabilidades: registro, edición, cambio de estado, valoración CVSS y filtros.
-- Dashboard.
-- Login.
-- Importación JSON e informe.
+| Funcionalidad | Quién | Endpoint | Origen |
+|---|---|---|---|
+| Iniciar sesión y obtener el token | Todos (sin token) | `POST /api/auth/login` | Del enunciado |
+
+Reglas (D-015):
+- Devuelve un JWT que dura 1 hora, junto con el usuario y su rol.
+- Si el usuario o la contraseña no son correctos: 401 con el mismo mensaje en los dos casos.
+
+## Vulnerabilidades
+
+| Funcionalidad | Quién | Endpoint | Origen |
+|---|---|---|---|
+| Listar con filtros | Todos | `GET /api/vulnerabilities` | Del enunciado |
+| Ver el detalle | Todos | `GET /api/vulnerabilities/{id}` | Del enunciado |
+| Registrar una vulnerabilidad | ADMIN, ANALYST | `POST /api/vulnerabilities` | Del enunciado (CU3) |
+| Editar sus datos | ADMIN, ANALYST | `PUT /api/vulnerabilities/{id}` | Propuesto |
+| Cambiar el estado | ADMIN, ANALYST | `PATCH /api/vulnerabilities/{id}/status` | Del enunciado |
+| Guardar la valoración CVSS | ADMIN, ANALYST | `POST /api/vulnerabilities/{id}/assessment` | Del enunciado |
+
+Reglas:
+- Filtros opcionales y combinables: `status`, `severity`, `assetId`, `assigneeId`, `minScore`, `maxScore`. Una puntuación fuera de 0-10 o un mínimo mayor que el máximo: 400. Si se filtra por severidad o puntuación, las vulnerabilidades sin valorar no salen (D-012).
+- Un identificador (CVE) repetido: 409. Un activo que no existe o está desactivado: 400 (D-013).
+- Editar, cambiar el estado y valorar piden la `version` que el cliente leyó. Si otro usuario la ha cambiado mientras tanto: 409, y no se pierde ningún cambio (D-013, D-014).
+- Estados: `OPEN → PENDING_REMEDIATION → RESOLVED → CLOSED`, de uno en uno. Desde RESOLVED o CLOSED se puede reabrir (→ OPEN) y se deja un comentario con el motivo. Cualquier otro salto: 400 (D-011).
+- La severidad no la envía el cliente: se calcula a partir de la puntuación. Si el vector no corresponde a la versión CVSS: 400 (D-014).
+
+## Dashboard
+
+| Funcionalidad | Quién | Endpoint | Origen |
+|---|---|---|---|
+| Resumen de vulnerabilidades | Todos | `GET /api/dashboard/summary` | Del enunciado |
+
+Reglas (D-010): devuelve el total, el recuento por severidad y por estado (con todos los valores, aunque estén a 0) y cuántas siguen sin valorar.
+
+## Pendiente
+
+- Informe de vulnerabilidades pendientes de un proveedor (`GET /api/providers/{id}/report`).
+- Importación JSON (en segundo plano) e informe con `ProcessBuilder`.

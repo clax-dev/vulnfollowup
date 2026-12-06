@@ -32,3 +32,44 @@ herramientas de Spring para probar cada capa por separado. Llevan `scope test`, 
 
 Nota sobre `hibernate-processor`: va dentro de `annotationProcessorPaths` y no en `<dependencies>` porque, desde Java 23,
 el compilador ya no ejecuta los procesadores de anotaciones que encuentra en el classpath si no se declaran a propósito.
+
+## Rendimiento del listado de vulnerabilidades
+
+Decisión relacionada: D-012 en [DECISIONES.md](DECISIONES.md).
+
+Para medir cómo crece el trabajo cuando crecen los datos usamos la notación Big-O. Aquí `n` es el número de
+vulnerabilidades que devuelve el listado.
+
+### Consultas a la base de datos
+
+Cada vulnerabilidad de la respuesta lleva sus activos y su valoración CVSS. Si los pidiéramos uno a uno, por cada
+vulnerabilidad habría una consulta para los activos y otra para la valoración: `1 + n + n` consultas, es decir,
+**O(n)**. Es el llamado problema N+1.
+
+Lo resolvemos con carga en bloque:
+- Los activos llegan en la misma consulta del listado (`@EntityGraph` en `VulnerabilityRepository.findAll(spec)`).
+- Las valoraciones de todas las vulnerabilidades llegan en una segunda consulta (`findByVulnerabilityIdIn`).
+
+Siempre son **2 consultas**, haya 5 o 500 vulnerabilidades: **O(1)** consultas. Es lo que más importa, porque una
+consulta a la BD es miles de veces más lenta que una operación en memoria.
+
+### Unir cada vulnerabilidad con su valoración
+
+Con las dos listas ya en memoria, hay que encontrar la valoración de cada vulnerabilidad.
+
+| Forma | Pasos | Coste |
+|---|---|---|
+| Recorrer la lista de valoraciones para cada vulnerabilidad | n × n | **O(n²)**, cuadrático |
+| Guardar las valoraciones en un `Map` por id y buscar con `get(id)` | n para montar el Map + n búsquedas directas | **O(n)**, lineal |
+
+`map.get(id)` es **O(1)**: el `HashMap` calcula a partir del id en qué posición está el dato y va directo, sin
+recorrer nada, así que tarda lo mismo con 10 elementos que con 10.000.
+
+| Vulnerabilidades (n) | Sin Map, O(n²) | Con Map, O(n) |
+|---|---|---|
+| 50 | 2.500 operaciones | 100 |
+| 500 | 250.000 | 1.000 |
+| 5.000 | 25.000.000 | 10.000 |
+
+En resumen: el listado hace un número constante de consultas, O(1), y junta los datos en memoria en tiempo
+lineal, O(n), gracias al Map. Si el listado creciera mucho, el siguiente paso sería paginarlo.

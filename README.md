@@ -41,7 +41,15 @@ Requirements: JDK 25 and PostgreSQL (tested with version 18).
    CREATE DATABASE vulnfollowup OWNER vulnfollowup;
    ```
 
-2. In `backend/src/main/resources/`, copy `application-local.properties.example` to `application-local.properties` and write the password chosen in step 1. This file is ignored by git.
+2. In `backend/src/main/resources/`, copy `application-local.properties.example` to `application-local.properties` and fill in:
+   - `spring.datasource.password`: the password chosen in step 1.
+   - `jwt.secret`: a random secret of at least 32 characters, used to sign the login tokens. Generate one in PowerShell:
+
+     ```powershell
+     [Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }))
+     ```
+
+   This file is ignored by git: never commit it.
 3. Make sure `JAVA_HOME` points to JDK 25 and start the backend **from the `backend` folder**:
 
    ```powershell
@@ -49,8 +57,22 @@ Requirements: JDK 25 and PostgreSQL (tested with version 18).
    .\mvnw.cmd spring-boot:run
    ```
 
-The tables and the three roles are created on startup. `backend/sql/reset.sql` drops every table: run it by hand only.
+The tables, the three roles and the test users are created on startup. `backend/sql/reset.sql` drops every table: run it by hand only.
+If the backend fails on startup after pulling changes to `schema.sql`, your tables are out of date: run `reset.sql` and start again.
+
+API guide with examples: [docs/api/GUIA_API.md](docs/api/GUIA_API.md) (in Spanish).
 Docker Compose support is planned (#6).
+
+### Test users
+
+One user per role. The passwords are fake and only for local testing: never use real passwords here.
+The database only stores their BCrypt hash.
+
+| User | Password | Role |
+|---|---|---|
+| `admin` | `Admin2026!` | ADMIN |
+| `analyst` | `Analyst2026!` | ANALYST |
+| `viewer` | `Viewer2026!` | VIEWER |
 
 ## Team
 
