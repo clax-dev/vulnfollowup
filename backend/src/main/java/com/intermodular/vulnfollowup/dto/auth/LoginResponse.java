@@ -5,6 +5,7 @@ import com.intermodular.vulnfollowup.entity.RoleName;
 public record LoginResponse(
         String token,
         String tokenType,
+        long expiresIn, // segundos que dura el token
         String username,
         RoleName role) {
 

@@ -28,6 +28,8 @@ REQUEST Y RESPONSE
 - `LoginResponse`: lo que el backend DEVUELVE si las credenciales son correctas.
     - token: el JWT firmado. El cliente lo manda en cada petición en la cabecera Authorization: "Bearer {token}".
     - tokenType: siempre "Bearer".
+    - expiresIn: segundos que dura el token (60 minutos, jwt.expiration-minutes). Pasado ese tiempo,
+      el servidor responde 401 y el cliente tiene que volver a hacer login.
     - username y role: para que el cliente muestre el nombre y oculte opciones según el rol.
       Ocultar botones es solo comodidad: el permiso real se comprueba SIEMPRE en el servidor.
     - Nunca lleva la contraseña ni su hash.
