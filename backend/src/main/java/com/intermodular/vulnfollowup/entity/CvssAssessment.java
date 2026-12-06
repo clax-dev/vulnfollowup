@@ -50,7 +50,11 @@ public class CvssAssessment {
     private Severity severity; // Severidad cualitativa (enum). NOT NULL en la BD.
 
     @Column(name = "fecha_valoracion", nullable = false, updatable = false)
-    private Instant assessedAt; // Fecha de la valoración. NOT NULL y no actualizable en la BD.
+    private Instant assessedAt; // Fecha de la primera valoración. NOT NULL y no actualizable en la BD.
+
+    // Solo la cambia reassess(): así nunca se revalora sin dejar la fecha.
+    @Column(name = "fecha_revaloracion")
+    private Instant reassessedAt; // Fecha de la última revaloración. NULL si nunca se ha revalorado.
 
     // JPA necesita un constructor vacío para que lo tome Hibernate; protected para que nadie más lo use.
     protected CvssAssessment() {
@@ -86,35 +90,34 @@ public class CvssAssessment {
         return cvssVersion;
     }
 
-    public void setCvssVersion(String cvssVersion) {
-        this.cvssVersion = cvssVersion;
-    }
-
     public String getVector() {
         return vector;
-    }
-
-    public void setVector(String vector) {
-        this.vector = vector;
     }
 
     public BigDecimal getScore() {
         return score;
     }
 
-    public void setScore(BigDecimal score) {
-        this.score = score;
-    }
-
     public Severity getSeverity() {
         return severity;
     }
 
-    public void setSeverity(Severity severity) {
-        this.severity = severity;
-    }
-
     public Instant getAssessedAt() {
         return assessedAt;
+    }
+
+    public Instant getReassessedAt() {
+        return reassessedAt;
+    }
+
+    // Revalora la vulnerabilidad: cambia los cuatro datos de golpe y apunta cuándo.
+    // Sustituye a los setters para que no se pueda cambiar la puntuación sin la severidad, ni sin la fecha.
+    // La fecha de la primera valoración (assessedAt) no se toca.
+    public void reassess(String cvssVersion, String vector, BigDecimal score, Severity severity) {
+        this.cvssVersion = cvssVersion;
+        this.vector = vector;
+        this.score = score;
+        this.severity = severity;
+        this.reassessedAt = Instant.now();
     }
 }

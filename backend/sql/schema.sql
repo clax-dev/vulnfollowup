@@ -60,6 +60,7 @@ CREATE TABLE IF NOT EXISTS cvss_assessments (
                                   puntuacion       NUMERIC(3,1) NOT NULL,
                                   severidad        VARCHAR(10)  NOT NULL,
                                   fecha_valoracion TIMESTAMPTZ  NOT NULL DEFAULT now(),
+                                  fecha_revaloracion TIMESTAMPTZ, -- NULL hasta la primera revaloración
                                   CHECK (vector LIKE 'CVSS:' || version_cvss || '/%'),
                                   CHECK (
                                       (severidad = 'NONE'     AND puntuacion = 0) OR
