@@ -43,7 +43,15 @@ La memoria premia justificar las alternativas descartadas.
 - Alternativas descartadas y por qué: instalar Docker antes de empezar: retrasa la conexión. H2: no es PostgreSQL y puede ocultar diferencias.
 - Consecuencias: la #6 sigue abierta hasta probar Docker; al cambiar solo se toca la configuración.
 
-## D-006 · <título>
+## D-006 · Filtros combinados con Specification
+- Fecha: 05/12/2026
+- Responsable: Guille
+- Contexto: el listado de vulnerabilidades se filtra por severidad, estado, activo, responsable y rango CVSS, y cualquier filtro puede venir o no (32 combinaciones).
+- Decisión: `JpaSpecificationExecutor` en `VulnerabilityRepository` y una clase `VulnerabilitySpecifications` con una condición por filtro; `filter()` junta solo las que llegan. Severidad y puntuación se filtran con una subconsulta `EXISTS` sobre `CvssAssessment`, porque la relación 1:1 solo está mapeada desde ese lado.
+- Alternativas descartadas y por qué: un método `findBy...` por combinación: 32 métodos imposibles de mantener. Una `@Query` con `(:param IS NULL OR ...)`: funciona, pero es una consulta larga y frágil con nulos. Construir el SQL concatenando texto: riesgo de inyección SQL.
+- Consecuencias: los nombres de los campos van como texto (`"status"`): un error de escritura falla al ejecutar la consulta, no al compilar. Añadir un filtro nuevo es añadir un método y una línea en `filter()`.
+
+## D-007 · <título>
 - Fecha:
 - Responsable:
 - Contexto:
