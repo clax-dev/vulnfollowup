@@ -23,7 +23,7 @@ public class Provider {
     private Long id;
 
     @Column(name = "nombre_empresa", nullable = false, length = 100)
-    private String companyName; // Nombre de la empresa proveedora, NOT NULL, máximo 100 caracteres.
+    private String business; // Nombre de la empresa proveedora, NOT NULL, máximo 100 caracteres.
 
     @Column(name = "servicio", nullable = false, length = 150)
     private String service; // Nombre del servicio TIC que provee la empresa, NOT NULL, máximo 150 caracteres.
@@ -46,22 +46,25 @@ public class Provider {
     }
 
     // Constructor para crear un proveedor nuevo con sus campos obligatorios. El id lo rellena automáticamente la BD.
-    public Provider(String companyName, String service, Criticality criticality) {
-        this.companyName = companyName;
+    public Provider(String business, String service, Criticality criticality, String contract, String contact, LocalDate reviewDate) {
+        this.business = business;
         this.service = service;
         this.criticality = criticality;
+        this.contract = contract;
+        this.contact = contact;
+        this.reviewDate = reviewDate;
     }
 
     public Long getId() {
         return id;
     }
 
-    public String getCompanyName() {
-        return companyName;
+    public String getBusiness() {
+        return business;
     }
 
-    public void setCompanyName(String companyName) {
-        this.companyName = companyName;
+    public void setBusiness(String business) {
+        this.business = business;
     }
 
     public String getService() {

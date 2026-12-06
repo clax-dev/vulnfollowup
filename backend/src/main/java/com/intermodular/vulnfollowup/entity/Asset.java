@@ -54,11 +54,12 @@ public class Asset {
     }
 
     // Constructor para crear un activo nuevo. El id lo rellena la BD y el estado empieza en ACTIVE.
-    public Asset(String name, String type, AppUser owner, String environment) {
+    public Asset(String name, String type, AppUser owner, String environment, Provider provider) {
         this.name = name;
         this.type = type;
         this.owner = owner;
         this.environment = environment;
+        this.provider = provider;
     }
 
     public Long getId() {
