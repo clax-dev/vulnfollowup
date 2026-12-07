@@ -1,0 +1,98 @@
+Table roles {
+  id bigint [pk]
+  rol varchar [note: 'ADMIN, ANALYST, VIEWER']
+}
+
+Table users {
+  id bigint [pk]
+  usuario varchar
+  contrasena varchar [note: 'BCrypt']
+  tipoRol bigint
+}
+
+Table assets {
+  id bigint [pk]
+  nombre varchar
+  tipoAsset varchar [note: 'API, Base de datos, etc.']
+  responsable bigint
+  entorno varchar [note: 'Donde funciona']
+  estado varchar [note: 'ACTIVO, INACTIVO']
+  proveedor bigint
+}
+
+Table providers {
+  id bigint [pk]
+  nombreEmpresa varchar
+  riesgo varchar [note: 'BAJO, MODERADO, ALTO'] // el PDF: criticidad
+  contrato date [note: 'Cuando se revisa'] // pasa a varchar: datos del contrato
+  contacto varchar
+  servicio varchar
+  fechaRevision date
+}
+
+Table vulnerabilities {
+  id bigint [pk]
+  estado varchar [note: 'ABIERTO, CERRADO'] // faltan 2 estados, pag. 4
+  nivelVuln varchar // SOBRA: esta en cvss_assessments
+  activoAfectado bigint // SOBRA: va en vulnerability_asset
+  identificador varchar [note: 'CVE o interno']
+  titulo varchar
+  descripcion text
+  fecha timestamp
+  referencias text
+  responsable bigint
+  fechaObjetivo date
+}
+
+Table vulnerability_asset {
+  vulnerabilidad bigint
+  activo bigint
+  indexes {
+    (vulnerabilidad, activo) [pk]
+  }
+}
+
+Table cvss_assessments {
+  id bigint [pk]
+  puntuacion decimal(3,1) [note: '0 a 10']
+  gravedad varchar [note: 'BAJA 0-4, MODERADA 4-7, GRAVE 8-10'] // corregir: 5 niveles, pag. 4
+  causa varchar // SOBRA: lo explica el vector
+  version varchar [note: '3.1 o 4.0']
+  vector varchar
+  fechaValoracion timestamp
+  vulnerabilidad bigint [unique]
+}
+
+Table comments {
+  id bigint [pk]
+  usuario bigint
+  texto text
+  tipo varchar [note: 'Comentario o evidencia']
+  fecha timestamp
+  vulnerabilidad bigint
+}
+
+Table audit_logs {
+  id bigint [pk]
+  usuario bigint
+  fechaInicio timestamp // basta una fecha
+  fechaFin timestamp // SOBRA
+  valorAntiguo varchar
+  valorNuevo varchar
+  estadoGravedad varchar // SOBRA
+  estadoVulnerabilidad varchar // SOBRA
+  entidad varchar [note: 'Que tabla cambio']
+  registro bigint [note: 'Id de la fila que cambio']
+  campo varchar [note: 'Que campo cambio']
+}
+
+Ref: users.tipoRol > roles.id
+Ref: assets.responsable > users.id
+Ref: assets.proveedor > providers.id
+Ref: vulnerabilities.responsable > users.id
+Ref: vulnerability_asset.vulnerabilidad > vulnerabilities.id
+Ref: vulnerability_asset.activo > assets.id
+Ref: cvss_assessments.vulnerabilidad - vulnerabilities.id
+Ref: comments.usuario > users.id
+Ref: comments.vulnerabilidad > vulnerabilities.id
+Ref: audit_logs.usuario > users.id

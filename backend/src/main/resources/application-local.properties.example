@@ -1,0 +1,7 @@
+# Tu contraseña de PostgreSQL local (mas adelante, Docker)
+spring.datasource.password=
+
+# Secreto para firmar los JWT (HS256): al menos 32 caracteres aleatorios, distinto en cada equipo.
+# Para generar uno en PowerShell:
+# [Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }))
+jwt.secret=
