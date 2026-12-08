@@ -192,7 +192,43 @@ La memoria premia justificar las alternativas descartadas.
 - Alternativas descartadas y por qué: aceptar cualquier origen (`*`), porque cualquier web podría usar la API desde el navegador de un usuario con sesión iniciada. Escribir el origen dentro del código, porque cambiar de puerto obligaría a recompilar.
 - Consecuencias: si Jorge usa otro puerto, o cuando se despliegue el cliente con su dominio, basta con añadir ese origen a la propiedad.
 
-## D-018 · <título>
+## D-018 · App Android nativa con Kotlin y Jetpack Compose
+- Fecha: 08/12/2026
+- Responsable: Yoel
+- Contexto: el ROADMAP dejaba abierta la pregunta de si la app móvil tenía que ser nativa o valía Ionic. El módulo de PMDM evalúa desarrollo Android, y la app solo necesita login, listado y detalle contra la API.
+- Decisión: app nativa en `android-app/`, escrita en Kotlin y con la interfaz en Jetpack Compose (Material 3). Un solo módulo `app`, `minSdk` 26 y `targetSdk` 36.
+- Alternativas descartadas y por qué: Ionic reutilizando el cliente de Jorge, porque no sería desarrollo Android y PMDM quedaría sin cubrir. Vistas XML clásicas, porque piden el doble de ficheros (layout + código) y Compose es lo que recomienda Google ahora.
+- Consecuencias: se abre con Android Studio o IntelliJ. Gradle necesita un JDK 17 o 21 (con el 25 de Spring no arranca).
+
+## D-019 · Capas de la app: pantalla → ViewModel → repositorio → Retrofit
+- Fecha: 08/12/2026
+- Responsable: Yoel
+- Contexto: las tres pantallas llaman a la API, y cada una tiene que enseñar carga, datos o error.
+- Decisión:
+  1. Retrofit + Gson para las llamadas. Las clases de `ApiModels.kt` copian la forma de los DTO del backend.
+  2. Un `VulnerabilityRepository` es el único que habla con la API y convierte los errores HTTP en mensajes para el usuario (401, 403, 404, sin conexión).
+  3. Un ViewModel por pantalla, con su estado en `UiState` (Loading, Success o Error).
+  4. Las dependencias se crean una sola vez en `VulnFollowUpApp` y se pasan a mano, sin librería de inyección.
+- Alternativas descartadas y por qué: llamar a la API desde la pantalla, porque mezcla interfaz y red, y la llamada se repetiría al girar el móvil. Ktor como cliente HTTP, porque Retrofit es el que se ve en clase y tiene más ejemplos. Hilt para la inyección, porque con tres pantallas añade configuración sin aportar nada.
+- Consecuencias: para añadir una pantalla nueva (en febrero, filtros y cambio de estado) basta con un método más en el repositorio y su ViewModel.
+
+## D-020 · El token JWT se guarda en SharedPreferences con su caducidad
+- Fecha: 08/12/2026
+- Responsable: Yoel
+- Contexto: el backend devuelve un token que dura 1 hora (D-015). Sin guardarlo, habría que hacer login cada vez que se abre la app.
+- Decisión: se guardan el token, el usuario, el rol y la hora de caducidad en `SharedPreferences`. Un interceptor de OkHttp añade `Authorization: Bearer` a todas las peticiones menos al login. Si el token ha caducado al abrir la app, o la API responde 401, se borra la sesión y se vuelve al login.
+- Alternativas descartadas y por qué: guardarlo solo en memoria, porque se perdería al cerrar la app. `EncryptedSharedPreferences` o DataStore, porque de momento no aportan mucho con la API en HTTP en local; se revisará en febrero junto con HTTPS.
+- Consecuencias: el rol se muestra en la cabecera, pero quien decide los permisos sigue siendo el backend (D-015).
+
+## D-021 · HTTP sin cifrar permitido solo hacia el PC de desarrollo
+- Fecha: 08/12/2026
+- Responsable: Yoel
+- Contexto: desde Android 9 las apps no pueden usar HTTP sin cifrar, y el backend en local va por `http://`. Desde el emulador, el PC es `10.0.2.2`.
+- Decisión: `res/xml/network_security_config.xml` permite HTTP solo para `10.0.2.2` y `localhost`. La URL de la API está en `ApiClient.BASE_URL`.
+- Alternativas descartadas y por qué: `usesCleartextTraffic="true"` en el manifiesto, porque permitiría HTTP hacia cualquier servidor. Poner la URL en `BuildConfig`, porque el JDK que trae IntelliJ no compila el `BuildConfig.java` generado, y una constante en Kotlin hace lo mismo.
+- Consecuencias: en un móvil físico hay que cambiar `BASE_URL` por la IP del PC y añadirla al fichero de red. Con HTTPS (febrero) el fichero dejará de hacer falta.
+
+## D-022 · <título>
 - Fecha:
 - Responsable:
 - Contexto:
