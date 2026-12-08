@@ -1,0 +1,7 @@
+{
+  "name": "desktop-client",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "react-vite"
+}
