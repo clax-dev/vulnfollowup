@@ -7,7 +7,6 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { BrandMark } from '../components/BrandMark';
 import { VulnMatrix } from '../components/VulnMatrix';
 import { useAuth } from '../context/auth-context';
-import { useSpotlight } from '../hooks/useSpotlight';
 import { ApiError } from '../services/api';
 
 export default function LoginPage(): React.JSX.Element {
@@ -22,7 +21,6 @@ export default function LoginPage(): React.JSX.Element {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const spotlight = useSpotlight();
 
   if (session) return <Navigate to={returnUrl} replace />;
 
@@ -70,10 +68,7 @@ export default function LoginPage(): React.JSX.Element {
                 Registra, valora y sigue cada vulnerabilidad hasta su cierre. Un único panel para todo el equipo.
               </p>
 
-              <div
-                onPointerMove={spotlight}
-                className="spotlight mt-10 animate-fade-up rounded-2xl border border-white/[0.08] bg-cyber-panel/60 p-5 backdrop-blur-xl transition-colors duration-300 [animation-delay:240ms] hover:border-white/[0.14]"
-              >
+              <div className="mt-10 animate-fade-up rounded-2xl border border-white/[0.08] bg-cyber-panel/60 p-5 backdrop-blur-xl transition-colors duration-300 [animation-delay:240ms] hover:border-white/[0.14]">
                 <VulnMatrix />
               </div>
             </div>
@@ -85,9 +80,8 @@ export default function LoginPage(): React.JSX.Element {
           <section className="flex items-center justify-center px-5 py-10 sm:px-10">
             <form
               onSubmit={handleSubmit}
-              onPointerMove={spotlight}
               noValidate
-              className="spotlight w-full max-w-[420px] animate-fade-up rounded-3xl border border-white/[0.08] bg-cyber-panel/60 p-7 shadow-2xl shadow-black/40 backdrop-blur-xl transition-colors duration-300 hover:border-white/[0.14] sm:p-10"
+              className="w-full max-w-[420px] animate-fade-up rounded-3xl border border-white/[0.08] bg-cyber-panel/60 p-7 shadow-2xl shadow-black/40 backdrop-blur-xl transition-colors duration-300 hover:border-white/[0.14] sm:p-10"
             >
               <div className="group mb-8 flex items-center gap-3 lg:hidden">
                 <BrandMark size={36} />
