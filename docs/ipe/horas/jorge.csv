@@ -1,1 +1,6 @@
 fecha,issue,tarea,horas
+2026-11-12,#10,"Reunión inicial, guía de organización del equipo y ficheros base del repo",2
+2026-12-08,#4,"Revisión del PR de Android; cliente web: diseño por capas, pantallas y diseño con Tailwind",3
+2026-12-08,#21,"Pipeline de CI en GitHub Actions, Docker Compose para PostgreSQL y documentación",1
+2026-12-09,#21,"Despliegue en Vercel y configuración de los secretos del pipeline",1.5
+2026-12-09,#23,"Documentación transversal: sostenibilidad, digitalización, Lean Canvas, DAFO, glosario, BPMN, wireframes y actas",1.5
