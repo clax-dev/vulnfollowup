@@ -35,7 +35,7 @@ export function StatCounter({ label, value, colorClass, active, onClick, delayMs
       onClick={onClick}
       aria-pressed={active}
       className={`glass animate-fade-up cursor-pointer px-4 py-4 lg:px-6 lg:py-5 text-left transition-transform duration-200 hover:-translate-y-1 ${
-        active ? 'ring-2 ring-cyber-cyan' : ''
+        active ? 'ring-1 ring-white/60 bg-white/[0.04]' : ''
       }`}
       style={{ animationDelay: `${delayMs}ms` }}
     >

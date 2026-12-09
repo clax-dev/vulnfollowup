@@ -76,6 +76,8 @@ API guide with examples: [docs/api/GUIA_API.md](docs/api/GUIA_API.md) (in Spanis
 
 ## Running the web client (local)
 
+Live version (front end only, the API is not deployed yet): https://vulnfollowup.vercel.app
+
 Requirements: Node.js 22 and the backend running on `http://localhost:8080`.
 
 ```powershell
