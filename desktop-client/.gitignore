@@ -35,3 +35,9 @@ yarn-error.log*
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Vercel (enlace local del proyecto; los ids van como secrets en GitHub)
+.vercel
+
+.vercel
+.env*
