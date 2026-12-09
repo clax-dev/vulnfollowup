@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="defs_proveedores" targetNamespace="https://github.com/clax-dev/vulnfollowup">
+<bpmn:collaboration id="collab"><bpmn:participant id="pool" name="Gestión de proveedores TIC" processRef="proceso_proveedores"/></bpmn:collaboration>
+<bpmn:process id="proceso_proveedores" name="Gestión de proveedores TIC" isExecutable="false">
+<bpmn:laneSet id="lanes">
+<bpmn:lane id="lane_it" name="Responsable de IT / compras"><bpmn:flowNodeRef>start</bpmn:flowNodeRef><bpmn:flowNodeRef>t1</bpmn:flowNodeRef><bpmn:flowNodeRef>g2</bpmn:flowNodeRef><bpmn:flowNodeRef>t4</bpmn:flowNodeRef><bpmn:flowNodeRef>t5</bpmn:flowNodeRef><bpmn:flowNodeRef>t7</bpmn:flowNodeRef><bpmn:flowNodeRef>end</bpmn:flowNodeRef></bpmn:lane>
+<bpmn:lane id="lane_sec" name="Responsable de seguridad"><bpmn:flowNodeRef>t2</bpmn:flowNodeRef><bpmn:flowNodeRef>g1</bpmn:flowNodeRef><bpmn:flowNodeRef>t3</bpmn:flowNodeRef><bpmn:flowNodeRef>timer</bpmn:flowNodeRef><bpmn:flowNodeRef>t6</bpmn:flowNodeRef><bpmn:flowNodeRef>g3</bpmn:flowNodeRef></bpmn:lane>
+</bpmn:laneSet>
+<bpmn:startEvent id="start" name="Se necesita un servicio TIC"><bpmn:outgoing>f1</bpmn:outgoing></bpmn:startEvent>
+<bpmn:task id="t1" name="Registrar el proveedor y el servicio"><bpmn:incoming>f1</bpmn:incoming><bpmn:outgoing>f2</bpmn:outgoing></bpmn:task>
+<bpmn:task id="t2" name="Evaluar la criticidad (datos, acceso, servicio crítico)"><bpmn:incoming>f2</bpmn:incoming><bpmn:outgoing>f3</bpmn:outgoing></bpmn:task>
+<bpmn:exclusiveGateway id="g1" name="¿Criticidad alta?"><bpmn:incoming>f3</bpmn:incoming><bpmn:outgoing>f4</bpmn:outgoing><bpmn:outgoing>f5</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:task id="t3" name="Exigir requisitos de seguridad (cláusulas, certificaciones)"><bpmn:incoming>f4</bpmn:incoming><bpmn:outgoing>f6</bpmn:outgoing></bpmn:task>
+<bpmn:exclusiveGateway id="g2" name=""><bpmn:incoming>f5</bpmn:incoming><bpmn:incoming>f6</bpmn:incoming><bpmn:outgoing>f7</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:task id="t4" name="Firmar el contrato con SLA y cláusulas de seguridad"><bpmn:incoming>f7</bpmn:incoming><bpmn:outgoing>f8</bpmn:outgoing></bpmn:task>
+<bpmn:task id="t5" name="Dar de alta en VulnFollowUp con su criticidad y activos"><bpmn:incoming>f8</bpmn:incoming><bpmn:outgoing>f9</bpmn:outgoing></bpmn:task>
+<bpmn:intermediateCatchEvent id="timer" name="Revisión periódica (6 meses alta / 12 meses resto)"><bpmn:incoming>f9</bpmn:incoming><bpmn:incoming>f13</bpmn:incoming><bpmn:outgoing>f10</bpmn:outgoing><bpmn:timerEventDefinition id="timer_def"/></bpmn:intermediateCatchEvent>
+<bpmn:task id="t6" name="Revisar incidentes, vulnerabilidades y cumplimiento"><bpmn:incoming>f10</bpmn:incoming><bpmn:outgoing>f11</bpmn:outgoing></bpmn:task>
+<bpmn:exclusiveGateway id="g3" name="¿Sigue cumpliendo?"><bpmn:incoming>f11</bpmn:incoming><bpmn:outgoing>f12</bpmn:outgoing><bpmn:outgoing>f13</bpmn:outgoing></bpmn:exclusiveGateway>
+<bpmn:task id="t7" name="Dar de baja y migrar el servicio"><bpmn:incoming>f12</bpmn:incoming><bpmn:outgoing>f14</bpmn:outgoing></bpmn:task>
+<bpmn:endEvent id="end" name="Proveedor dado de baja"><bpmn:incoming>f14</bpmn:incoming></bpmn:endEvent>
+<bpmn:sequenceFlow id="f1" name="" sourceRef="start" targetRef="t1"/>
+<bpmn:sequenceFlow id="f2" name="" sourceRef="t1" targetRef="t2"/>
+<bpmn:sequenceFlow id="f3" name="" sourceRef="t2" targetRef="g1"/>
+<bpmn:sequenceFlow id="f4" name="Sí" sourceRef="g1" targetRef="t3"/>
+<bpmn:sequenceFlow id="f5" name="No" sourceRef="g1" targetRef="g2"/>
+<bpmn:sequenceFlow id="f6" name="" sourceRef="t3" targetRef="g2"/>
+<bpmn:sequenceFlow id="f7" name="" sourceRef="g2" targetRef="t4"/>
+<bpmn:sequenceFlow id="f8" name="" sourceRef="t4" targetRef="t5"/>
+<bpmn:sequenceFlow id="f9" name="" sourceRef="t5" targetRef="timer"/>
+<bpmn:sequenceFlow id="f10" name="" sourceRef="timer" targetRef="t6"/>
+<bpmn:sequenceFlow id="f11" name="" sourceRef="t6" targetRef="g3"/>
+<bpmn:sequenceFlow id="f12" name="No" sourceRef="g3" targetRef="t7"/>
+<bpmn:sequenceFlow id="f13" name="Sí" sourceRef="g3" targetRef="timer"/>
+<bpmn:sequenceFlow id="f14" name="" sourceRef="t7" targetRef="end"/>
+</bpmn:process>
+<bpmndi:BPMNDiagram id="diagram"><bpmndi:BPMNPlane id="plane" bpmnElement="collab">
+<bpmndi:BPMNShape id="pool_di" bpmnElement="pool" isHorizontal="true"><dc:Bounds x="100" y="40" width="1840" height="380"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="lane_it_di" bpmnElement="lane_it" isHorizontal="true"><dc:Bounds x="130" y="40" width="1810" height="190"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="lane_sec_di" bpmnElement="lane_sec" isHorizontal="true"><dc:Bounds x="130" y="230" width="1810" height="190"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="start_di" bpmnElement="start"><dc:Bounds x="180" y="117" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="140" y="159" width="116" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="t1_di" bpmnElement="t1"><dc:Bounds x="250" y="95" width="130" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="t2_di" bpmnElement="t2"><dc:Bounds x="430" y="285" width="130" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g1_di" bpmnElement="g1" isMarkerVisible="true"><dc:Bounds x="610" y="300" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="570" y="356" width="130" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="t3_di" bpmnElement="t3"><dc:Bounds x="710" y="285" width="130" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g2_di" bpmnElement="g2" isMarkerVisible="true"><dc:Bounds x="890" y="110" width="50" height="50"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="t4_di" bpmnElement="t4"><dc:Bounds x="980" y="95" width="130" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="t5_di" bpmnElement="t5"><dc:Bounds x="1150" y="95" width="130" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="timer_di" bpmnElement="timer"><dc:Bounds x="1330" y="307" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1290" y="232" width="116" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="t6_di" bpmnElement="t6"><dc:Bounds x="1410" y="285" width="130" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="g3_di" bpmnElement="g3" isMarkerVisible="true"><dc:Bounds x="1590" y="300" width="50" height="50"/><bpmndi:BPMNLabel><dc:Bounds x="1646" y="330" width="90" height="30"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="t7_di" bpmnElement="t7"><dc:Bounds x="1690" y="95" width="130" height="80"/></bpmndi:BPMNShape>
+<bpmndi:BPMNShape id="end_di" bpmnElement="end"><dc:Bounds x="1860" y="117" width="36" height="36"/><bpmndi:BPMNLabel><dc:Bounds x="1820" y="159" width="116" height="40"/></bpmndi:BPMNLabel></bpmndi:BPMNShape>
+<bpmndi:BPMNEdge id="f1_di" bpmnElement="f1"><di:waypoint x="216" y="135"/><di:waypoint x="250" y="135"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f2_di" bpmnElement="f2"><di:waypoint x="380" y="135"/><di:waypoint x="405" y="135"/><di:waypoint x="405" y="325"/><di:waypoint x="430" y="325"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f3_di" bpmnElement="f3"><di:waypoint x="560" y="325"/><di:waypoint x="610" y="325"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f4_di" bpmnElement="f4"><di:waypoint x="660" y="325"/><di:waypoint x="710" y="325"/><bpmndi:BPMNLabel><dc:Bounds x="666" y="329.0" width="24" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f5_di" bpmnElement="f5"><di:waypoint x="635" y="300"/><di:waypoint x="635" y="135"/><di:waypoint x="890" y="135"/><bpmndi:BPMNLabel><dc:Bounds x="641" y="240" width="24" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f6_di" bpmnElement="f6"><di:waypoint x="840" y="325"/><di:waypoint x="915" y="325"/><di:waypoint x="915" y="160"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f7_di" bpmnElement="f7"><di:waypoint x="940" y="135"/><di:waypoint x="980" y="135"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f8_di" bpmnElement="f8"><di:waypoint x="1110" y="135"/><di:waypoint x="1150" y="135"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f9_di" bpmnElement="f9"><di:waypoint x="1280" y="135"/><di:waypoint x="1305" y="135"/><di:waypoint x="1305" y="325"/><di:waypoint x="1330" y="325"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f10_di" bpmnElement="f10"><di:waypoint x="1366" y="325"/><di:waypoint x="1410" y="325"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f11_di" bpmnElement="f11"><di:waypoint x="1540" y="325"/><di:waypoint x="1590" y="325"/></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f12_di" bpmnElement="f12"><di:waypoint x="1615" y="300"/><di:waypoint x="1615" y="135"/><di:waypoint x="1690" y="135"/><bpmndi:BPMNLabel><dc:Bounds x="1621.0" y="278" width="24" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f13_di" bpmnElement="f13"><di:waypoint x="1615" y="350"/><di:waypoint x="1615" y="405"/><di:waypoint x="1348" y="405"/><di:waypoint x="1348" y="343"/><bpmndi:BPMNLabel><dc:Bounds x="1621.0" y="354" width="24" height="14"/></bpmndi:BPMNLabel></bpmndi:BPMNEdge>
+<bpmndi:BPMNEdge id="f14_di" bpmnElement="f14"><di:waypoint x="1820" y="135"/><di:waypoint x="1860" y="135"/></bpmndi:BPMNEdge>
+</bpmndi:BPMNPlane></bpmndi:BPMNDiagram></bpmn:definitions>
