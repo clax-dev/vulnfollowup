@@ -1,0 +1,71 @@
+name: Backend CI
+
+# Compila el backend y pasa sus tests contra un PostgreSQL de verdad (un contenedor que crea GitHub).
+# Solo se ejecuta si cambia algo del backend o este fichero.
+on:
+  pull_request:
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend.yml'
+  push:
+    branches: [develop, main]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend.yml'
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Compilar y pasar los tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    # Base de datos solo para los tests: se crea al empezar el job y se borra al terminar.
+    # La contraseña no es secreta: esta base de datos no existe fuera de esta máquina temporal.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: vulnfollowup
+          POSTGRES_USER: vulnfollowup
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vulnfollowup"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      # El secreto de los JWT se genera en cada ejecución: nunca está escrito en el repositorio.
+      - name: Generar un secreto JWT temporal
+        run: echo "JWT_SECRET=$(openssl rand -base64 48)" >> "$GITHUB_ENV"
+
+      - name: Compilar y pasar los tests
+        env:
+          SPRING_DATASOURCE_PASSWORD: ci-only-password
+        run: sh mvnw -B verify
+
+      - name: Guardar los informes de los tests si algo falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informes-tests
+          path: backend/target/surefire-reports

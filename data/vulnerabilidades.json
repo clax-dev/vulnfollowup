@@ -1,0 +1,92 @@
+[
+  {
+    "identifier": "CVE-2021-45046",
+    "title": "Log4j: corrección incompleta de Log4Shell",
+    "description": "La primera corrección de Log4Shell no cubría todas las configuraciones y seguía permitiendo ejecutar código.",
+    "references": "https://nvd.nist.gov/vuln/detail/CVE-2021-45046",
+    "targetDate": "2027-01-31",
+    "assets": [
+      "api-gateway"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:H",
+      "score": 9.0
+    }
+  },
+  {
+    "identifier": "VF-2026-101",
+    "title": "Sesiones sin caducidad en el portal de RRHH",
+    "description": "La sesión del portal no caduca aunque el usuario lleve horas sin actividad.",
+    "references": null,
+    "targetDate": "2027-01-31",
+    "assets": [
+      "portal-rrhh"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:L/A:N",
+      "score": 5.9
+    }
+  },
+  {
+    "identifier": "VF-2026-102",
+    "title": "Certificado TLS caducado en el entorno de preproducción",
+    "description": "El certificado del portal de RRHH en preproducción caducó hace dos semanas.",
+    "references": null,
+    "targetDate": "2027-01-31",
+    "assets": [
+      "portal-rrhh"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:L/A:N",
+      "score": 4.2
+    }
+  },
+  {
+    "identifier": "VF-2026-103",
+    "title": "Cuenta de administrador compartida en el ERP",
+    "description": "Tres personas usan la misma cuenta de administrador del ERP, así que no se sabe quién hace cada cambio.",
+    "references": null,
+    "targetDate": "2027-01-31",
+    "assets": [
+      "erp-facturacion"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:N",
+      "score": 6.5
+    }
+  },
+  {
+    "identifier": "VF-2026-104",
+    "title": "Protocolo SMBv1 activo en el controlador de dominio",
+    "description": "El controlador de dominio sigue aceptando SMBv1, un protocolo obsoleto con fallos graves conocidos.",
+    "references": null,
+    "targetDate": "2027-01-31",
+    "assets": [
+      "dc-01"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "score": 8.1
+    }
+  },
+  {
+    "identifier": "VF-2026-105",
+    "title": "Sin autenticación en dos pasos para el correo",
+    "description": "El correo corporativo solo pide contraseña. Una contraseña filtrada basta para entrar.",
+    "references": null,
+    "targetDate": "2027-01-31",
+    "assets": [
+      "correo-corporativo"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:L/A:N",
+      "score": 6.5
+    }
+  }
+]
