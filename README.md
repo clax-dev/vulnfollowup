@@ -1,5 +1,7 @@
 # VulnFollowUp
 
+[![Frontend CI/CD](https://github.com/clax-dev/vulnfollowup/actions/workflows/frontend.yml/badge.svg?branch=develop)](https://github.com/clax-dev/vulnfollowup/actions/workflows/frontend.yml)
+
 Platform to manage and prioritise vulnerabilities.
 Intermodular project · 2nd year DAM · Instituto Nebrija de Formación Profesional · 2026-2027.
 
@@ -31,9 +33,19 @@ vulnfollowup/
 
 ## Running the backend (local)
 
-Requirements: JDK 25 and PostgreSQL (tested with version 18).
+Requirements: JDK 25 and PostgreSQL (tested with version 18), or Docker.
 
-1. Create the database user and the database, once per computer. Connect with `psql -U postgres -h localhost` and run:
+1. Create the database user and the database, once per computer. Two options:
+
+   **Option A, Docker (recommended):** copy `.env.example` to `.env` (in the repository root), choose a password, and run:
+
+   ```powershell
+   docker compose up -d
+   ```
+
+   It starts PostgreSQL 16 with the `vulnfollowup` user and database already created. Stop it with `docker compose down` (the data is kept in a Docker volume).
+
+   **Option B, local PostgreSQL:** connect with `psql -U postgres -h localhost` and run:
 
    ```sql
    CREATE ROLE vulnfollowup LOGIN;
@@ -42,7 +54,7 @@ Requirements: JDK 25 and PostgreSQL (tested with version 18).
    ```
 
 2. In `backend/src/main/resources/`, copy `application-local.properties.example` to `application-local.properties` and fill in:
-   - `spring.datasource.password`: the password chosen in step 1.
+   - `spring.datasource.password`: the password chosen in step 1 (with Docker, the one in `.env`).
    - `jwt.secret`: a random secret of at least 32 characters, used to sign the login tokens. Generate one in PowerShell:
 
      ```powershell
@@ -61,7 +73,19 @@ The tables, the three roles and the test users are created on startup. `backend/
 If the backend fails on startup after pulling changes to `schema.sql`, your tables are out of date: run `reset.sql` and start again.
 
 API guide with examples: [docs/api/GUIA_API.md](docs/api/GUIA_API.md) (in Spanish).
-Docker Compose support is planned (#6).
+
+## Running the web client (local)
+
+Requirements: Node.js 22 and the backend running on `http://localhost:8080`.
+
+```powershell
+cd desktop-client
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` (the port allowed by the backend CORS) and log in with a test user.
+More details in [desktop-client/README.md](desktop-client/README.md).
 
 ### Test users
 

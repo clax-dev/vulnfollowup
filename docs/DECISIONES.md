@@ -228,7 +228,63 @@ La memoria premia justificar las alternativas descartadas.
 - Alternativas descartadas y por qué: `usesCleartextTraffic="true"` en el manifiesto, porque permitiría HTTP hacia cualquier servidor. Poner la URL en `BuildConfig`, porque el JDK que trae IntelliJ no compila el `BuildConfig.java` generado, y una constante en Kotlin hace lo mismo.
 - Consecuencias: en un móvil físico hay que cambiar `BASE_URL` por la IP del PC y añadirla al fichero de red. Con HTTPS (febrero) el fichero dejará de hacer falta.
 
-## D-022 · <título>
+## D-022 · Cliente web con Ionic React y TypeScript estricto
+- Fecha: 08/12/2026
+- Responsable: Jorge
+- Contexto: DI pide un cliente SPA con un framework de componentes (React, Angular, Vue o Ionic), arquitectura por componentes y tipado estricto.
+- Decisión: Ionic React 9 + React 19 + TypeScript (`strict`) + Vite, con la misma estructura que la práctica LogiTrack React.
+- Alternativas descartadas y por qué: Ionic Angular, porque en clase el bloque de React es el más reciente y así el intermodular cubre las actividades 11-13; React sin Ionic, porque Ionic aporta componentes accesibles (formularios, listas, buscador) y deja la app lista para empaquetar con Capacitor.
+- Consecuencias: el puerto de desarrollo es el 5173 de Vite (el que permite el CORS del backend, D-017).
+
+## D-023 · Peticiones con fetch envuelto en un único servicio (api.ts)
+- Fecha: 08/12/2026
+- Responsable: Jorge
+- Contexto: todas las pantallas necesitan enviar el token, conocer la URL de la API y tratar los errores igual.
+- Decisión: una sola función `apiFetch` que añade `Authorization: Bearer`, lee la URL de `VITE_API_URL`, convierte los errores ProblemDetail en `ApiError` y cierra la sesión ante un 401. Las peticiones se cancelan con `AbortController` al salir de la pantalla.
+- Alternativas descartadas y por qué: Observables (RxJS), porque una petición HTTP devuelve una sola respuesta y una Promise basta; axios, porque añade una dependencia para lo mismo que hace `fetch`; TanStack Query, porque su caché no hace falta para la entrega 1 (posible mejora para febrero).
+- Consecuencias: cambiar la URL, el formato de errores o el HTTPS (febrero) se hace en un solo fichero.
+
+## D-024 · El token JWT se guarda en sessionStorage
+- Fecha: 08/12/2026
+- Responsable: Jorge
+- Contexto: el cliente tiene que conservar el token entre recargas para no pedir el login en cada pantalla.
+- Decisión: `sessionStorage`, junto con el usuario, el rol y la caducidad leída del campo `exp`. Al caducar, la sesión se borra.
+- Alternativas descartadas y por qué: `localStorage`, porque el token seguiría ahí al cerrar el navegador; cookie `httpOnly`, que es la opción más segura frente a XSS, pero obliga a cambiar el backend (emitir la cookie y protegerla con CSRF), así que queda para febrero.
+- Consecuencias: cerrar la pestaña cierra la sesión. El cliente nunca comprueba la firma del token: eso lo hace el backend.
+
+## D-025 · Guard de rutas en el cliente, con returnUrl solo interno
+- Fecha: 08/12/2026
+- Responsable: Jorge
+- Contexto: hay pantallas que solo pueden usar ADMIN y ANALYST (crear y cambiar estados).
+- Decisión: `ProtectedRoute` comprueba la sesión y el rol. Sin sesión redirige al login con `returnUrl`; sin rol, a `/unauthorized`. El login solo acepta `returnUrl` que empiecen por una sola `/`. Las páginas se cargan con `lazy()` dentro del guard.
+- Alternativas descartadas y por qué: ocultar solo los botones, porque se podría entrar escribiendo la URL; aceptar cualquier `returnUrl`, porque permitiría redirigir a una web externa (open redirect).
+- Consecuencias: el guard es comodidad para el usuario; la seguridad real sigue siendo el backend (401/403, D-015).
+
+## D-026 · Diseño con Tailwind CSS y tema oscuro de ciberseguridad
+- Fecha: 08/12/2026
+- Responsable: Jorge
+- Contexto: la interfaz por defecto de Ionic no transmitía el propósito de la herramienta.
+- Decisión: Tailwind CSS 3 (como en la actividad 13), con el reset de Tailwind desactivado para no chocar con el de Ionic. Los componentes de Ionic se tematizan con sus variables CSS, porque Tailwind no entra en su Shadow DOM.
+- Alternativas descartadas y por qué: solo CSS propio, porque Tailwind permite maquetar sin salir del componente y es lo trabajado en clase; Tailwind 4, porque la práctica de clase usa la versión 3.
+- Consecuencias: las animaciones se desactivan si el sistema pide reducir el movimiento (WCAG 2.3.3).
+
+## D-027 · CI con GitHub Actions y despliegue en Vercel
+- Fecha: 08/12/2026
+- Responsable: Jorge
+- Contexto: queremos detectar fallos antes de fusionar un PR y tener el front publicado sin pasos manuales.
+- Decisión: un workflow (`frontend.yml`) que, en cada PR y push, ejecuta `npm ci`, lint, tests, `npm audit` y build; y despliega en Vercel desde `develop` (preview) y `main` (producción) si existen los secretos. El token del workflow solo tiene permiso de lectura y se cancelan las ejecuciones antiguas de la misma rama.
+- Alternativas descartadas y por qué: la integración directa de Vercel con GitHub, porque el repositorio es de una cuenta personal y obliga a instalar la app de Vercel en ella; GitHub Pages, porque no admite reescrituras de rutas para una SPA ni cabeceras de seguridad.
+- Consecuencias: el despliegue se activa cuando el dueño del repositorio añade `VERCEL_TOKEN`, `VERCEL_ORG_ID` y `VERCEL_PROJECT_ID`. Mientras el backend no esté desplegado, la versión publicada solo muestra la interfaz.
+
+## D-028 · PostgreSQL con Docker Compose para desarrollo local
+- Fecha: 08/12/2026
+- Responsable: Jorge
+- Contexto: para probar el front hacía falta una base de datos, y no todos tenemos PostgreSQL instalado (D-005).
+- Decisión: `docker-compose.yml` con PostgreSQL 16, usuario y base de datos `vulnfollowup`, volumen persistente y healthcheck. La contraseña se lee de `.env` (ignorado por git; plantilla en `.env.example`).
+- Alternativas descartadas y por qué: escribir la contraseña en el `docker-compose.yml`, porque acabaría en el repositorio.
+- Consecuencias: PostgreSQL local sigue siendo válido (opción B del README). Queda en #6 dockerizar el backend y sacar los secretos a ficheros.
+
+## D-029 · <título>
 - Fecha:
 - Responsable:
 - Contexto:
