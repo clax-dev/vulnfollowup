@@ -45,6 +45,44 @@ ion-select {
   border-radius: 1rem;
 }
 
+/* Halo que sigue al ratón dentro de un panel (las variables --mx y --my las pone useSpotlight) */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(34, 211, 238, 0.09), transparent 45%);
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
+
+/* Brillo que cruza el botón principal al pasar el ratón */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 700ms ease;
+  pointer-events: none;
+}
+.btn-shine:hover:not(:disabled)::after {
+  transform: translateX(120%);
+}
+
 /* Foco de teclado bien visible (WCAG 2.4.7) */
 :focus-visible {
   outline: 2px solid #22d3ee;

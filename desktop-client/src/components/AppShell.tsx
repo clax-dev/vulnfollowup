@@ -5,7 +5,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../context/auth-context';
 
-import { ShieldLogo } from './ShieldLogo';
+import { BrandMark } from './BrandMark';
 
 // Esqueleto de todas las pantallas privadas (≈ el layout con <router-outlet> de Angular).
 // Escritorio: barra lateral fija + contenido a todo el ancho. Móvil: cabecera compacta + navegación inferior.
@@ -34,11 +34,11 @@ export function AppShell({ title, subtitle, onBack, actions, children }: Props):
     <div className="flex min-h-full w-full">
       {/* Barra lateral (solo pantallas grandes) */}
       <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-cyber-line/70 bg-cyber-panel/60 p-5 backdrop-blur-xl lg:flex">
-        <div className="flex items-center gap-3">
-          <ShieldLogo size={40} />
+        <div className="group flex items-center gap-3">
+          <BrandMark size={40} />
           <div>
             <p className="m-0 font-bold tracking-wide text-cyber-text">VulnFollowUp</p>
-            <p className="m-0 font-mono text-[0.65rem] uppercase tracking-[0.25em] text-cyber-cyan">sec·ops console</p>
+            <p className="m-0 font-mono text-[0.65rem] uppercase tracking-[0.25em] text-cyber-cyan">Vulnerabilidades</p>
           </div>
         </div>
 
@@ -98,7 +98,7 @@ export function AppShell({ title, subtitle, onBack, actions, children }: Props):
               </button>
             ) : (
               <span className="lg:hidden">
-                <ShieldLogo size={34} />
+                <BrandMark size={34} />
               </span>
             )}
             <div className="min-w-0">
