@@ -20,6 +20,20 @@ y, como el método es `@Transactional`, Spring deshace todo lo que se hubiera ca
 
 En la importación JSON es el mismo mecanismo a lo grande: si falla la vulnerabilidad 3 de 20, se deshacen también la 1 y la 2.
 
+### ¿Cómo se demuestra que el bloqueo optimista funciona?
+Con el test `LostUpdateTest` (`backend/src/test/java/.../service/LostUpdateTest.java`), que se ejecuta en cada PR del backend (CI).
+Simula a dos usuarios con dos hilos de un `ExecutorService` que editan la misma vulnerabilidad a la vez.
+Una `CyclicBarrier` obliga a que los dos lean antes de que ninguno escriba: así el choque ocurre siempre, no por casualidad.
+
+| Caso | Qué hace | Resultado |
+|---|---|---|
+| Sin protección | Los dos leen la descripción y la guardan con un `UPDATE` normal | Los dos `UPDATE` "funcionan" (1 fila cada uno), pero en la BD solo queda uno de los dos cambios: el otro se pierde **sin ningún error** |
+| Con `@Version` | Los dos leen la vulnerabilidad (con su version) y llaman a `VulnerabilityService.update()` | Uno guarda y el otro recibe un conflicto (409 en la API). La version sube una sola vez |
+
+El rechazo puede llegar de dos sitios, y el test acepta los dos:
+- `ConflictException`: el segundo usuario llega cuando el primero ya ha guardado, y `checkVersion()` ve que su version es antigua.
+- `ObjectOptimisticLockingFailureException`: los dos pasan `checkVersion()` a la vez. Hibernate guarda con `UPDATE ... WHERE id = ? AND version = ?`; PostgreSQL hace esperar al segundo hasta que el primero termina y, entonces, su `UPDATE` no encuentra ninguna fila con esa version. `GlobalExceptionHandler` la convierte también en un 409.
+
 ### ¿Cualquier excepción provoca rollback?
 No. Por defecto, Spring solo hace rollback con las `RuntimeException` (y los `Error`).
 Con una excepción *checked*, como `IOException`, hace commit, salvo que se indique con `@Transactional(rollbackFor = ...)`.
