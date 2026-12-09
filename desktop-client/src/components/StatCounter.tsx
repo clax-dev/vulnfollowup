@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useSpotlight } from '../hooks/useSpotlight';
 
 // Número que "cuenta" hasta su valor. Se usa como tarjeta-filtro en el listado.
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
 
 export function StatCounter({ label, value, colorClass, active, onClick, delayMs = 0 }: Props): React.JSX.Element {
   const reduced = useReducedMotion();
+  const spotlight = useSpotlight();
   const [shown, setShown] = useState(0);
 
   useEffect(() => {
@@ -33,9 +35,10 @@ export function StatCounter({ label, value, colorClass, active, onClick, delayMs
     <button
       type="button"
       onClick={onClick}
+      onPointerMove={spotlight}
       aria-pressed={active}
-      className={`glass animate-fade-up cursor-pointer px-4 py-4 lg:px-6 lg:py-5 text-left transition-transform duration-200 hover:-translate-y-1 ${
-        active ? 'ring-2 ring-cyber-cyan' : ''
+      className={`glass spotlight animate-fade-up cursor-pointer px-4 py-4 lg:px-6 lg:py-5 text-left transition-transform duration-200 hover:-translate-y-1 ${
+        active ? 'ring-1 ring-white/60 bg-white/[0.04]' : ''
       }`}
       style={{ animationDelay: `${delayMs}ms` }}
     >

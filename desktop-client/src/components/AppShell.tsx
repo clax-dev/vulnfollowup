@@ -20,7 +20,7 @@ interface Props {
 const navClass = ({ isActive }: { isActive: boolean }): string =>
   `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium no-underline transition-all ${
     isActive
-      ? 'bg-gradient-to-r from-cyber-cyan/20 to-transparent text-cyber-cyan shadow-[inset_3px_0_0_#22d3ee]'
+      ? 'bg-gradient-to-r from-white/[0.07] to-transparent text-cyber-accent shadow-[inset_2px_0_0_#fafafa]'
       : 'text-cyber-muted hover:bg-white/5 hover:text-cyber-text'
   }`;
 
@@ -38,7 +38,9 @@ export function AppShell({ title, subtitle, onBack, actions, children }: Props):
           <BrandMark size={40} />
           <div>
             <p className="m-0 font-bold tracking-wide text-cyber-text">VulnFollowUp</p>
-            <p className="m-0 font-mono text-[0.65rem] uppercase tracking-[0.25em] text-cyber-cyan">Vulnerabilidades</p>
+            <p className="m-0 font-mono text-[0.65rem] uppercase tracking-[0.25em] text-cyber-accent">
+              Vulnerabilidades
+            </p>
           </div>
         </div>
 
@@ -64,12 +66,12 @@ export function AppShell({ title, subtitle, onBack, actions, children }: Props):
 
         {session && (
           <div className="mt-auto flex items-center gap-3 rounded-xl border border-cyber-line/70 p-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-cyber-cyan to-cyber-green font-bold text-cyber-bg">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-cyber-text font-bold text-cyber-bg">
               {initial}
             </span>
             <div className="min-w-0 flex-1">
               <p className="m-0 truncate text-sm font-semibold text-cyber-text">{session.username}</p>
-              <p className="m-0 font-mono text-[0.65rem] uppercase tracking-widest text-cyber-cyan">{session.role}</p>
+              <p className="m-0 font-mono text-[0.65rem] uppercase tracking-widest text-cyber-accent">{session.role}</p>
             </div>
             <button
               type="button"
@@ -92,7 +94,7 @@ export function AppShell({ title, subtitle, onBack, actions, children }: Props):
                 type="button"
                 onClick={onBack}
                 aria-label="Volver"
-                className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-xl border border-cyber-line bg-transparent text-cyber-text transition-colors hover:border-cyber-cyan hover:text-cyber-cyan"
+                className="grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-xl border border-cyber-line bg-transparent text-cyber-text transition-colors hover:border-cyber-accent hover:text-cyber-accent"
               >
                 <IonIcon icon={arrowBackOutline} aria-hidden="true" />
               </button>
@@ -103,7 +105,7 @@ export function AppShell({ title, subtitle, onBack, actions, children }: Props):
             )}
             <div className="min-w-0">
               {subtitle && (
-                <p className="m-0 truncate font-mono text-[0.65rem] uppercase tracking-[0.25em] text-cyber-cyan">
+                <p className="m-0 truncate font-mono text-[0.65rem] uppercase tracking-[0.25em] text-cyber-accent">
                   {subtitle}
                 </p>
               )}
@@ -135,7 +137,7 @@ export function AppShell({ title, subtitle, onBack, actions, children }: Props):
           to="/vulnerabilities"
           end
           className={({ isActive }) =>
-            `flex flex-col items-center gap-0.5 px-4 py-1 text-[0.7rem] no-underline ${isActive ? 'text-cyber-cyan' : 'text-cyber-muted'}`
+            `flex flex-col items-center gap-0.5 px-4 py-1 text-[0.7rem] no-underline ${isActive ? 'text-cyber-accent' : 'text-cyber-muted'}`
           }
         >
           <IonIcon icon={gridOutline} className="text-xl" aria-hidden="true" />
@@ -146,7 +148,7 @@ export function AppShell({ title, subtitle, onBack, actions, children }: Props):
             type="button"
             onClick={() => navigate('/vulnerabilities/new')}
             aria-label="Nueva vulnerabilidad"
-            className="-mt-8 grid h-14 w-14 cursor-pointer place-items-center rounded-2xl border-4 border-cyber-bg bg-gradient-to-br from-cyber-cyan to-cyber-green text-2xl text-cyber-bg shadow-[0_0_30px_-4px_rgba(34,211,238,0.8)]"
+            className="-mt-8 grid h-14 w-14 cursor-pointer place-items-center rounded-2xl border-4 border-cyber-bg bg-cyber-text text-2xl text-cyber-bg shadow-[0_0_30px_-4px_rgba(255,255,255,0.25)]"
           >
             <IonIcon icon={addCircleOutline} aria-hidden="true" />
           </button>

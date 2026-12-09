@@ -7,13 +7,13 @@ export default {
     extend: {
       colors: {
         cyber: {
-          bg: '#050810',
-          panel: '#0b1324',
-          line: '#1c2b45',
-          cyan: '#22d3ee',
+          bg: '#050505',
+          panel: '#0e0e10',
+          line: '#232326',
+          accent: '#fafafa',
           green: '#34d399',
-          text: '#e2e8f0',
-          muted: '#94a3b8',
+          text: '#fafafa',
+          muted: '#a1a1aa',
         },
         sev: {
           critical: '#ff4d6d',

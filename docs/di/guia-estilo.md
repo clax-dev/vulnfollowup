@@ -16,7 +16,7 @@ Bocetos de baja fidelidad hechos antes del diseño final (solo distribución, si
 
 ## Principios
 
-1. **Oscuro y sobrio:** es una herramienta de seguridad que se usa durante horas; el fondo oscuro cansa menos la vista.
+1. **Negro y sobrio:** es una herramienta de seguridad que se usa durante horas. Fondo casi negro y grises neutros: el único color fuerte es el de la severidad, así lo importante destaca solo.
 2. **El color significa algo:** el color fuerte se reserva para la severidad y las acciones principales. Nunca se usa solo para decorar.
 3. **El color nunca va solo:** la severidad siempre lleva también su texto ("Crítica", "Alta"…), para quien no distingue colores.
 4. **Movimiento que informa:** las animaciones son cortas (150-300 ms), indican que algo responde (hover, carga) y se apagan con `prefers-reduced-motion`.
@@ -27,13 +27,13 @@ Bocetos de baja fidelidad hechos antes del diseño final (solo distribución, si
 
 | Uso | Token | Hex |
 |---|---|---|
-| Fondo | `cyber-bg` | `#050810` |
-| Paneles | `cyber-panel` | `#0b1324` |
-| Bordes | `cyber-line` | `#1c2b45` |
-| Texto principal | `cyber-text` | `#e2e8f0` |
-| Texto secundario | `cyber-muted` | `#94a3b8` |
-| Acento principal (enlaces, foco, botón) | `cyber-cyan` | `#22d3ee` |
-| Acento secundario (estado correcto) | `cyber-green` | `#34d399` |
+| Fondo | `cyber-bg` | `#050505` |
+| Paneles | `cyber-panel` | `#0e0e10` |
+| Bordes | `cyber-line` | `#232326` |
+| Texto principal | `cyber-text` | `#fafafa` |
+| Texto secundario | `cyber-muted` | `#a1a1aa` |
+| Acento (botón principal, foco, elemento activo) | `cyber-accent` | `#fafafa` |
+| Estado correcto ("sistema operativo", resuelta) | `cyber-green` | `#34d399` |
 
 ### Severidad (CVSS)
 
@@ -49,19 +49,18 @@ Bocetos de baja fidelidad hechos antes del diseño final (solo distribución, si
 
 AA pide un contraste de al menos **4,5:1** para texto normal y **3:1** para texto grande o iconos. Calculado con la fórmula de luminancia relativa de WCAG:
 
-| Color de texto | Sobre fondo `#050810` | Sobre panel `#0b1324` | AA texto normal |
+| Color de texto | Sobre fondo `#050505` | Sobre panel `#0e0e10` | AA texto normal |
 |---|---|---|---|
-| Texto principal `#e2e8f0` | 16,24:1 | 15,04:1 | ✅ (también AAA) |
-| Texto secundario `#94a3b8` | 7,81:1 | 7,23:1 | ✅ (también AAA) |
-| Cian `#22d3ee` | 11,08:1 | 10,26:1 | ✅ |
-| Verde `#34d399` | 10,42:1 | 9,64:1 | ✅ |
-| Crítica `#ff4d6d` | 6,23:1 | 5,77:1 | ✅ |
-| Alta `#ff8c42` | 8,66:1 | 8,02:1 | ✅ |
-| Media `#facc15` | 13,08:1 | 12,10:1 | ✅ |
-| Baja `#38bdf8` | 9,35:1 | 8,65:1 | ✅ |
-| Texto oscuro sobre botón cian | 11,08:1 | — | ✅ |
+| Texto principal `#fafafa` | 19,53:1 | 18,48:1 | ✅ (también AAA) |
+| Texto secundario `#a1a1aa` | 7,95:1 | 7,52:1 | ✅ (también AAA) |
+| Verde `#34d399` | 10,60:1 | 10,03:1 | ✅ |
+| Crítica `#ff4d6d` | 6,34:1 | 6,00:1 | ✅ |
+| Alta `#ff8c42` | 8,81:1 | 8,34:1 | ✅ |
+| Media `#facc15` | 13,31:1 | 12,59:1 | ✅ |
+| Baja `#38bdf8` | 9,51:1 | 9,00:1 | ✅ |
+| Texto negro sobre botón blanco | 19,53:1 | — | ✅ |
 
-Todos los colores de severidad superan AA sobre los dos fondos. El más justo es el rojo de "Crítica" (5,77:1 sobre panel), por eso no se oscurece más.
+Todos los colores de severidad superan AA sobre los dos fondos. El más justo es el rojo de "Crítica" (6,00:1 sobre panel), por eso no se oscurece más.
 
 ## Tipografía
 
@@ -77,18 +76,20 @@ La monoespaciada se reserva para datos técnicos: así un identificador como `CV
 
 - Rejilla de 4 px (la escala de Tailwind): separaciones habituales de 12, 16 y 24 px.
 - Bordes redondeados: 12 px en botones y campos, 16 px en paneles.
-- Paneles "de cristal" (`.glass`): fondo semitransparente con desenfoque, que deja ver el fondo animado sin perder legibilidad.
+- Paneles "de cristal" (`.glass`): fondo semitransparente con desenfoque, que deja ver el fondo sin perder legibilidad.
+- Halo que sigue al ratón (`.spotlight` + `useSpotlight`): en tarjetas, contadores y formularios, para que la interfaz responda al moverse por ella.
 
 ## Componentes
 
 | Componente | Dónde | Comportamiento |
 |---|---|---|
-| Botón principal | Entrar, Guardar, Nueva | Degradado cian a verde, texto oscuro. Hover: brillo. Desactivado: 40 % de opacidad. |
-| Botón secundario | Cancelar, Volver | Borde fino y fondo transparente. Hover: el borde pasa a cian. |
-| Campo de formulario | Login y alta | `IonInput` con borde. Foco: borde cian. Error: texto rojo debajo y `aria-invalid`. |
+| Botón principal | Entrar, Guardar, Nueva | Blanco con texto negro. Hover: brillo que lo cruza y la flecha se desplaza. Desactivado: 40 % de opacidad. |
+| Botón secundario | Cancelar, Volver | Borde fino y fondo transparente. Hover: el borde se aclara. |
+| Campo de formulario | Login y alta | `IonInput` con borde. Foco: borde blanco. Error: texto rojo debajo y `aria-invalid`. |
 | Contador de severidad | Panel | Cuenta hasta su valor al cargar. Funciona como filtro (`aria-pressed`). |
 | Etiqueta de severidad | Tarjetas y detalle | Píldora con el color y el texto de la severidad. |
-| Tarjeta de vulnerabilidad | Panel | Borde izquierdo del color de la severidad. Hover: se eleva. |
+| Tarjeta de vulnerabilidad | Panel | Franja izquierda del color de la severidad. Hover: se eleva, brilla con el color de su severidad y un halo sigue al ratón. |
+| Mapa de riesgo | Login | Matriz de casillas por severidad (datos de ejemplo). Hover en una casilla: se amplía y muestra su CVE, puntuación y activo. Hover en la leyenda: resalta solo esa severidad. |
 | Indicador CVSS | Detalle | Anillo que se rellena según la puntuación, con el número en el centro (`role="img"` y `aria-label`). |
 | Barra lateral / barra inferior | Todas las pantallas privadas | Barra lateral en escritorio (≥ 1024 px) y barra inferior en móvil. |
 
@@ -102,7 +103,7 @@ La monoespaciada se reserva para datos técnicos: así un identificador como `CV
 
 ## Accesibilidad
 
-- Foco de teclado siempre visible (contorno cian de 2 px).
+- Foco de teclado siempre visible (contorno blanco de 2 px).
 - Todos los botones que solo tienen icono llevan `aria-label`.
 - Los mensajes de error se anuncian con `role="alert"`.
 - Animaciones desactivadas si el sistema pide reducir el movimiento.

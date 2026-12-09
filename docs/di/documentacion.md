@@ -36,7 +36,7 @@ La estructura sigue la de la práctica LogiTrack React (actividad 12), en la que
 - `desktop-client/vercel.json`: reescritura de rutas para la SPA y cabeceras de seguridad.
 
 ### Pendiente
-- Configurar el proyecto en Vercel y los secretos del repositorio (lo hace el dueño del repositorio).
+- ~~Configurar el proyecto en Vercel y los secretos del repositorio~~: hecho el 09/12/2026. El pipeline despliega solo (preview desde `develop`, producción desde `main`) en https://vulnfollowup.vercel.app.
 - Febrero: dashboard con gráficos, exportación CSV/PDF, alta de activos (CU2), informe Lighthouse, wireframes formales y despliegue del backend.
 
 ## Cómo probarlo

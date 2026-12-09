@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react';
 
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
-// Fondo de toda la app: rejilla de puntos, dos manchas de luz que se mueven muy despacio
-// y un halo suave que sigue al ratón. Es decorativo: aria-hidden y sin eventos.
+// Fondo de toda la app: negro con una rejilla de puntos que se desvanece en los bordes
+// y un halo blanco muy suave que sigue al ratón. Es decorativo: aria-hidden y sin eventos.
 export function CyberBackground(): React.JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
@@ -28,20 +28,19 @@ export function CyberBackground(): React.JSX.Element {
   return (
     <div ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-cyber-bg">
       <div
-        className="absolute inset-0 opacity-60"
+        className="absolute inset-0"
         style={{
-          backgroundImage: 'radial-gradient(rgba(148,163,184,0.16) 1px, transparent 1px)',
-          backgroundSize: '28px 28px',
-          maskImage: 'radial-gradient(ellipse at center, black 40%, transparent 85%)',
+          backgroundImage: 'radial-gradient(rgba(255,255,255,0.09) 1px, transparent 1px)',
+          backgroundSize: '26px 26px',
+          maskImage: 'radial-gradient(ellipse at 50% 40%, black 30%, transparent 80%)',
         }}
       />
-      <div className="absolute -left-40 -top-40 h-[32rem] w-[32rem] animate-drift rounded-full bg-cyber-cyan/[0.12] blur-3xl" />
-      <div className="absolute -bottom-48 -right-32 h-[36rem] w-[36rem] animate-drift rounded-full bg-cyber-green/[0.08] blur-3xl [animation-delay:-9s]" />
+      <div className="absolute left-[calc(50%-30rem)] top-[-20rem] h-[40rem] w-[60rem] animate-drift rounded-full bg-white/[0.035] blur-3xl" />
       <div
-        className="absolute inset-0 transition-opacity duration-500"
+        className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(600px circle at var(--px, 50%) var(--py, 30%), rgba(34,211,238,0.07), transparent 45%)',
+            'radial-gradient(500px circle at var(--px, 50%) var(--py, 20%), rgba(255,255,255,0.045), transparent 45%)',
         }}
       />
     </div>

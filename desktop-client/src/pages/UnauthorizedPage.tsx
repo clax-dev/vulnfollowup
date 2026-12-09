@@ -19,7 +19,7 @@ export default function UnauthorizedPage(): React.JSX.Element {
             <button
               type="button"
               onClick={() => navigate('/vulnerabilities', { replace: true })}
-              className="mt-4 cursor-pointer rounded-xl border border-cyber-cyan/50 bg-cyber-cyan/10 px-5 py-2.5 font-semibold text-cyber-cyan hover:bg-cyber-cyan/20"
+              className="mt-4 cursor-pointer rounded-xl border border-cyber-accent/50 bg-cyber-accent/10 px-5 py-2.5 font-semibold text-cyber-accent hover:bg-cyber-accent/20"
             >
               Volver al listado
             </button>

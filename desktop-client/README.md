@@ -45,4 +45,6 @@ Si el backend está en otra URL, copia `.env.example` a `.env.local` y cambia `V
 ## CI/CD
 `.github/workflows/frontend.yml`: en cada PR y en cada push a `develop`/`main` instala (`npm ci`), pasa el lint y los tests, audita las dependencias y compila.
 Al llegar a `main` (producción) o a `develop` (preview) despliega en **Vercel** si el repositorio tiene los secretos `VERCEL_TOKEN`, `VERCEL_ORG_ID` y `VERCEL_PROJECT_ID`.
+Producción: https://vulnfollowup.vercel.app (solo el front; el backend se despliega en la entrega 2).
+
 `vercel.json` redirige todas las rutas a `index.html` (es una SPA) y añade cabeceras de seguridad.
