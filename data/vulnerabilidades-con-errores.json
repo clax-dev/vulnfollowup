@@ -1,0 +1,102 @@
+[
+  {
+    "identifier": "VF-2026-201",
+    "title": "Sesiones sin caducidad en el portal de RRHH",
+    "description": "La sesión del portal no caduca aunque el usuario lleve horas sin actividad.",
+    "references": null,
+    "targetDate": "2027-01-31",
+    "assets": [
+      "portal-rrhh"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:L/A:N",
+      "score": 5.9
+    }
+  },
+  {
+    "identifier": "CVE-2021-44228",
+    "title": "Log4Shell (duplicada)",
+    "description": "Ya está registrada en la base de datos: debe dar error de duplicado.",
+    "references": null,
+    "targetDate": "2027-01-31",
+    "assets": [
+      "api-gateway"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+      "score": 10.0
+    }
+  },
+  {
+    "identifier": "VF-2026-202",
+    "title": "",
+    "description": "Falta el título: debe dar error de validación.",
+    "references": null,
+    "targetDate": "2027-01-31",
+    "assets": [
+      "web-01"
+    ]
+  },
+  {
+    "identifier": "VF-2026-203",
+    "title": "Vector de otra versión",
+    "description": "El vector es de CVSS 3.1 pero la versión dice 4.0: debe dar error.",
+    "references": null,
+    "targetDate": "2027-01-31",
+    "assets": [
+      "web-01"
+    ],
+    "cvss": {
+      "cvssVersion": "4.0",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "score": 5.3
+    }
+  },
+  {
+    "identifier": "VF-2026-204",
+    "title": "Puntuación fuera de rango",
+    "description": "La puntuación supera 10.0: debe dar error de validación.",
+    "references": null,
+    "targetDate": "2027-01-31",
+    "assets": [
+      "web-01"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "score": 11.5
+    }
+  },
+  {
+    "identifier": "VF-2026-205",
+    "title": "Activo que no existe",
+    "description": "El activo 'servidor-fantasma' no existe: debe dar error.",
+    "references": null,
+    "targetDate": "2027-01-31",
+    "assets": [
+      "servidor-fantasma"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "score": 5.3
+    }
+  },
+  {
+    "identifier": "VF-2026-206",
+    "title": "Activo desactivado",
+    "description": "El activo 'servidor-antiguo' está desactivado: no se pueden asociar vulnerabilidades nuevas.",
+    "references": null,
+    "targetDate": "2027-01-31",
+    "assets": [
+      "servidor-antiguo"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "score": 5.3
+    }
+  }
+]
