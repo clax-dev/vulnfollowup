@@ -51,7 +51,7 @@ Las pymes reciben avisos de vulnerabilidades de muchas fuentes (escáneres, prov
 | Clientes con conexión y login contra la API | ✅ | Web (`desktop-client/`) y Android (`android-app/`) |
 | Wireframes exportados en `docs/ui` | ✅ | Web (5 pantallas) y móvil (3 pantallas) |
 | Borrador de los transversales | ✅ | Apartado 9 |
-| Enlace público de Figma | ⏳ | Pendiente de publicar el prototipo móvil |
+| Enlace público de Figma | ✅ | [Prototipo de la app móvil](https://www.figma.com/proto/WZsXzVMvAnY1yrpYXThJKL/VulnFollowUp---App-m%C3%B3vil?node-id=2-5&starting-point-node-id=2%3A5&scaling=scale-down) |
 
 ## 2. Stack tecnológico, versiones e infraestructura
 
@@ -343,7 +343,7 @@ Sin sesión, cualquier ruta privada lleva al login y, al entrar, se vuelve a la 
 
 </div>
 
-Prototipo en Figma: pendiente de publicar. Los wireframes estáticos están en `docs/ui/` y la guía de estilo en `docs/di/guia-estilo.md`.
+**Prototipo en Figma (público, solo lectura):** [prototipo navegable de la app móvil](https://www.figma.com/proto/WZsXzVMvAnY1yrpYXThJKL/VulnFollowUp---App-m%C3%B3vil?node-id=2-5&starting-point-node-id=2%3A5&scaling=scale-down) (login → listado → detalle). Los wireframes estáticos están en `docs/ui/` y la guía de estilo en `docs/di/guia-estilo.md`.
 
 ## 7. Pruebas
 
@@ -387,7 +387,7 @@ El equipo ha usado asistentes de IA (Claude) como apoyo en el diseño, la progra
 | AD / despliegue | Docker Compose con todos los servicios, API y base de datos desplegadas y HTTPS por defecto |
 | PSP | `ProcessBuilder` para el informe por proveedor; estado de las importaciones persistido en base de datos |
 | DI | Dashboard con gráficos, edición completa y exportación a CSV |
-| PMDM | Filtros, cambio de estado, Room y APK; prototipo en Figma |
+| PMDM | Filtros, cambio de estado, Room y APK |
 | SGE | Regla de proveedor en riesgo e informe por proveedor |
 | Sostenibilidad | Implementar las 2 mejoras y medir el "después" |
 | Digitalización, IPE e Inglés | Completar los informes, presupuesto, forma jurídica, *executive summary* y vídeo |
