@@ -1,0 +1,24 @@
+# Base de datos PostgreSQL para desarrollo local (issue #6).
+# Uso: docker compose up -d   (y para pararla: docker compose down)
+# La contraseña se lee del fichero .env de esta carpeta (no se sube a git; ver .env.example).
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: vulnfollowup-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: vulnfollowup
+      POSTGRES_USER: vulnfollowup
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en el fichero .env}
+    ports:
+      - '5432:5432'
+    volumes:
+      - vulnfollowup-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U vulnfollowup -d vulnfollowup']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  vulnfollowup-data:

@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tema oscuro y sobrio: negro, grises y el color reservado para la severidad.
+   Los componentes de Ionic usan Shadow DOM: Tailwind no entra dentro, así que se tematizan con sus variables CSS. */
+:root {
+  --ion-background-color: #050505;
+  --ion-background-color-rgb: 5, 5, 5;
+  --ion-text-color: #fafafa;
+  --ion-text-color-rgb: 250, 250, 250;
+  --ion-item-background: transparent;
+  --ion-card-background: transparent;
+  --ion-toolbar-background: rgba(14, 14, 16, 0.75);
+  --ion-color-primary: #fafafa;
+  --ion-color-primary-rgb: 250, 250, 250;
+  --ion-color-primary-contrast: #050505;
+  --ion-color-primary-shade: #e4e4e7;
+  --ion-color-primary-tint: #ffffff;
+  --ion-color-danger: #ff4d6d;
+  --ion-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+/* El contenido de las páginas es transparente para que se vea el fondo animado */
+ion-content {
+  --background: transparent;
+}
+ion-input,
+ion-textarea,
+ion-select {
+  --background: rgba(14, 14, 16, 0.8);
+  --color: #fafafa;
+  --placeholder-color: #71717a;
+  --highlight-color-focused: #fafafa;
+  --border-color: #2a2a2e;
+}
+
+/* Paneles de cristal translúcido */
+.glass {
+  background: rgba(14, 14, 16, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-radius: 1rem;
+}
+
+/* Brillo que cruza el botón principal al pasar el ratón */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+}
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 700ms ease;
+  pointer-events: none;
+}
+.btn-shine:hover:not(:disabled)::after {
+  transform: translateX(120%);
+}
+
+/* Foco de teclado bien visible (WCAG 2.4.7) */
+:focus-visible {
+  outline: 2px solid #fafafa;
+  outline-offset: 2px;
+}
+
+/* Si el sistema pide reducir el movimiento, se paran las animaciones (WCAG 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

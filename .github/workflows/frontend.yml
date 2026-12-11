@@ -1,0 +1,94 @@
+# CI/CD del cliente web (desktop-client).
+#  - CI: en cada PR y en cada push a develop/main se instala, se revisa el estilo, se pasan los tests,
+#        se auditan las dependencias y se compila. Si algo falla, el PR sale en rojo.
+#  - CD: al llegar a main (o a develop, como preview) se despliega en Vercel, solo si están configurados los secretos.
+name: Frontend CI/CD
+
+on:
+  pull_request:
+    paths: ['desktop-client/**', '.github/workflows/frontend.yml']
+  push:
+    branches: [develop, main]
+    paths: ['desktop-client/**', '.github/workflows/frontend.yml']
+
+# Si llega un push nuevo a la misma rama, se cancela la ejecución anterior (ahorra minutos).
+concurrency:
+  group: frontend-${{ github.ref }}
+  cancel-in-progress: true
+
+# Mínimo privilegio: el token de GitHub del pipeline solo puede leer el código.
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: desktop-client
+
+jobs:
+  build:
+    name: Lint, tests y build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop-client/package-lock.json
+
+      - name: Instalar dependencias (exactas, según package-lock.json)
+        run: npm ci
+
+      - name: Lint (ESLint + Prettier + tipos)
+        run: npm run lint
+
+      - name: Tests unitarios
+        run: npm run test:unit
+
+      - name: Auditoría de dependencias (vulnerabilidades conocidas)
+        run: npm audit --omit=dev --audit-level=high
+        continue-on-error: true # informa, pero no bloquea por fallos de librerías de terceros
+
+      - name: Build de producción
+        run: npm run build
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL || 'http://localhost:8080/api' }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-client-dist
+          path: desktop-client/dist
+          retention-days: 7
+
+  deploy:
+    name: Despliegue en Vercel
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'main' && 'production' || 'preview' }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      PROD_FLAG: ${{ github.ref_name == 'main' && '--prod' || '' }}
+      TARGET: ${{ github.ref_name == 'main' && 'production' || 'preview' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Comprobar secretos de Vercel
+        id: check
+        run: |
+          if [ -z "$VERCEL_TOKEN" ]; then
+            echo "Vercel no está configurado (faltan secretos): se omite el despliegue."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Desplegar
+        if: steps.check.outputs.enabled == 'true'
+        run: |
+          npx vercel@latest pull --yes --environment="$TARGET" --token="$VERCEL_TOKEN"
+          npx vercel@latest build $PROD_FLAG --token="$VERCEL_TOKEN"
+          npx vercel@latest deploy --prebuilt $PROD_FLAG --token="$VERCEL_TOKEN"

@@ -1,0 +1,4 @@
+fecha,issue,tarea,horas
+2026-12-05,#5,Estudio de Jetpack Compose para la app Android,5
+2026-12-06,#5,"Estudio de Retrofit y de la API del backend; primera versión desechable de la app",3
+2026-12-08,#5,"App Android: login, listado y detalle; pruebas en el emulador con el backend",3
