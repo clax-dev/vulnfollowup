@@ -48,3 +48,5 @@ Al llegar a `main` (producción) o a `develop` (preview) despliega en **Vercel**
 Producción: https://vulnfollowup.vercel.app (solo el front; el backend se despliega en la entrega 2).
 
 `vercel.json` redirige todas las rutas a `index.html` (es una SPA) y añade cabeceras de seguridad.
+
+<!-- PR de demostración del CI/CD: no fusionar. -->
