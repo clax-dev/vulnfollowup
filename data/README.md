@@ -34,3 +34,7 @@ Una lista de objetos con los mismos campos que `POST /api/vulnerabilities`, salv
 | `VF-2026-206` | El activo `servidor-antiguo` está desactivado |
 
 Los activos de los ejemplos existen en los datos de demostración (`backend/sql/demo-data.sql`).
+
+## Cómo importar
+
+`POST /api/imports/vulnerabilities` con el contenido del fichero como cuerpo (usuario ADMIN o ANALYST). Responde `202` con un `jobId`, y el resultado se consulta en `GET /api/imports/{jobId}`. Ejemplo con curl en el README de la raíz ("Importing vulnerabilities from JSON").
