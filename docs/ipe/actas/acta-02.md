@@ -1,4 +1,4 @@
-# Acta 02 · DD/12/2026 *(borrador: completar en la reunión de cierre de la entrega 1)*
+# Acta 02 · 11/12/2026 · Cierre de la entrega 1 *(revisar en la reunión)*
 
 - Asistentes: Jorge González, Guillermo Prat, Yoel Carretero
 - Duración:
@@ -16,11 +16,13 @@
 ## Decisiones tomadas
 - Despliegue automático del front desde GitHub Actions a Vercel (no desde la integración propia de Vercel), para que nada se publique sin pasar lint, tests y auditoría.
 - El backend y la base de datos se despliegan en la entrega 2 (#6).
--
+- El importador JSON (#19) pasa a la entrega 2. Ya están preparados el formato y los ficheros de ejemplo (`data/`), y la memoria lo marca como pendiente.
+- Datos de demostración y test de concurrencia con `@Version` incluidos en la entrega, con CI del backend en GitHub Actions.
 
 ## Tareas hasta la próxima reunión
 | Tarea | Responsable | Issue | Fecha |
 |---|---|---|---|
+| Importador JSON asíncrono con rollback e informe de errores | Jorge | #19 | Febrero |
 | App Android: filtros, cambio de estado, Room y APK | Yoel | #26 | Febrero |
 | Docker Compose completo y secretos fuera de la configuración | Jorge | #6 | Febrero |
 | Sostenibilidad: implementar paginación y caché y medir el "después" | | #23 | Febrero |
