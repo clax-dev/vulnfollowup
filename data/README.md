@@ -2,7 +2,7 @@
 
 | Fichero | Para qué sirve |
 |---|---|
-| `vulnerabilidades.json` | 6 vulnerabilidades correctas. Se importan todas. |
+| `vulnerabilidades.json` | 22 vulnerabilidades correctas. Se importan todas. |
 | `vulnerabilidades-con-errores.json` | 7 vulnerabilidades: 1 correcta y 6 con errores. Sirve para la demo del *rollback*: no se guarda ninguna, ni siquiera la correcta, y se devuelve un informe con el error de cada una. |
 
 ## Formato
