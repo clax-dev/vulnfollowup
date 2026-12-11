@@ -20,6 +20,11 @@ Exportación estática de los prototipos (PNG para verlos y SVG editables). No d
 | Listado | `02-listado-movil.png` | `GET /api/vulnerabilities` |
 | Detalle | `03-detalle-movil.png` | `GET /api/vulnerabilities/{id}` |
 
+## Prototipo en Figma
+
+- [Prototipo navegable de la app móvil](https://www.figma.com/proto/WZsXzVMvAnY1yrpYXThJKL/VulnFollowUp---App-m%C3%B3vil?node-id=2-5&starting-point-node-id=2%3A5&scaling=scale-down): login → listado → detalle (clic en la pantalla para avanzar; en el detalle vuelve atrás).
+- [Archivo de diseño](https://www.figma.com/design/WZsXzVMvAnY1yrpYXThJKL/VulnFollowUp---App-m%C3%B3vil) (público, solo lectura).
+
 ## Flujo de navegación
 
 ```mermaid
