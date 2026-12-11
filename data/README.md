@@ -2,7 +2,7 @@
 
 | Fichero | Para qué sirve |
 |---|---|
-| `vulnerabilidades.json` | 6 vulnerabilidades correctas. Se importan todas. |
+| `vulnerabilidades.json` | 22 vulnerabilidades correctas. Se importan todas. |
 | `vulnerabilidades-con-errores.json` | 7 vulnerabilidades: 1 correcta y 6 con errores. Sirve para la demo del *rollback*: no se guarda ninguna, ni siquiera la correcta, y se devuelve un informe con el error de cada una. |
 
 ## Formato
@@ -34,3 +34,7 @@ Una lista de objetos con los mismos campos que `POST /api/vulnerabilities`, salv
 | `VF-2026-206` | El activo `servidor-antiguo` está desactivado |
 
 Los activos de los ejemplos existen en los datos de demostración (`backend/sql/demo-data.sql`).
+
+## Cómo importar
+
+`POST /api/imports/vulnerabilities` con el contenido del fichero como cuerpo (usuario ADMIN o ANALYST). Responde `202` con un `jobId`, y el resultado se consulta en `GET /api/imports/{jobId}`. Ejemplo con curl en el README de la raíz ("Importing vulnerabilities from JSON").

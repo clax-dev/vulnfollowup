@@ -55,17 +55,45 @@ jobs:
           cache: maven
 
       # El secreto de los JWT se genera en cada ejecución: nunca está escrito en el repositorio.
-      - name: Generar un secreto JWT temporal
-        run: echo "JWT_SECRET=$(openssl rand -base64 48)" >> "$GITHUB_ENV"
+      - name: Generar secretos temporales (JWT y certificado)
+        run: |
+          echo "JWT_SECRET=$(openssl rand -base64 48)" >> "$GITHUB_ENV"
+          echo "SSL_KEYSTORE_PASSWORD=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
 
       - name: Compilar y pasar los tests
         env:
           SPRING_DATASOURCE_PASSWORD: ci-only-password
         run: sh mvnw -B verify
 
-      - name: Guardar los informes de los tests si algo falla
+      # Igual que en local (README, "HTTPS (SSL)"): certificado autofirmado generado con keytool
+      - name: Generar el certificado HTTPS de prueba
+        run: |
+          mkdir -p certs
+          keytool -genkeypair -alias vulnfollowup -keyalg RSA -keysize 2048 -storetype PKCS12 \
+            -keystore certs/vulnfollowup.p12 -validity 1 -dname "CN=localhost" \
+            -ext "SAN=dns:localhost,ip:127.0.0.1" -storepass "$SSL_KEYSTORE_PASSWORD"
+
+      - name: Arrancar la API en HTTPS (perfil ssl)
+        env:
+          SPRING_DATASOURCE_PASSWORD: ci-only-password
+        run: |
+          nohup java -jar target/vulnfollowup-*.jar --spring.profiles.active=ssl > api.log 2>&1 &
+          for i in $(seq 1 60); do
+            code=$(curl -sk -o /dev/null -w "%{http_code}" https://localhost:8443/api/vulnerabilities || true)
+            if [ "$code" = "401" ]; then echo "API arrancada en HTTPS"; exit 0; fi
+            sleep 2
+          done
+          echo "La API no arrancó"; cat api.log; exit 1
+
+      # La misma colección que se usa a mano en Postman (backend/tests), ejecutada con Newman
+      - name: Pruebas de la API con Newman (Postman)
+        run: npx --yes newman@6 run tests/VulnFollowUp.postman_collection.json -e tests/VulnFollowUp.postman_environment.json --insecure
+
+      - name: Guardar los informes si algo falla
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: informes-tests
-          path: backend/target/surefire-reports
+          path: |
+            backend/target/surefire-reports
+            backend/api.log
