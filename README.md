@@ -186,7 +186,7 @@ Open `http://localhost:5173` and log in with a test user. More details in [deskt
   - Android app: login, list and detail.
 - **Navigation flow and endpoints of each screen:** [`docs/ui/README.md`](docs/ui/README.md).
 - **Style guide** (colours, contrast, components): [`docs/di/guia-estilo.md`](docs/di/guia-estilo.md).
-- **Figma (read-only):** *pending: the link will be added here when the mobile prototype is published.*
+- **Figma (public, read-only):** [interactive prototype of the Android app](https://www.figma.com/proto/WZsXzVMvAnY1yrpYXThJKL/VulnFollowUp---App-m%C3%B3vil?node-id=2-5&starting-point-node-id=2%3A5&scaling=scale-down) (login → list → detail) · [design file](https://www.figma.com/design/WZsXzVMvAnY1yrpYXThJKL/VulnFollowUp---App-m%C3%B3vil).
 
 ## Team
 
