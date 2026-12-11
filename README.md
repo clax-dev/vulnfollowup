@@ -6,7 +6,7 @@
 Platform to register, prioritise (CVSS) and track vulnerabilities through their lifecycle, with the affected assets and ICT providers.
 Intermodular project · 2nd year DAM · Instituto Nebrija de Formación Profesional · 2026-2027.
 
-**Current milestone:** progress delivery `v0.6` (60 %). Project report: [`docs/memoria/memoria-hito-seguimiento-v0.6.pdf`](docs/memoria/memoria-hito-seguimiento-v0.6.pdf) (source: [`memoria.md`](docs/memoria/memoria.md)) (in Spanish).
+**Current milestone:** progress delivery `v0.6` (60 %). Project report: [`docs/memoria/memoria-entrega-1-v0.6.pdf`](docs/memoria/memoria-entrega-1-v0.6.pdf) (source: [`memoria.md`](docs/memoria/memoria.md)) (in Spanish).
 
 ## Contents
 

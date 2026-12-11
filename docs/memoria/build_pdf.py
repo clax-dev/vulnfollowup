@@ -1,4 +1,4 @@
-"""Genera memoria-hito-seguimiento-v0.6.pdf a partir de memoria.md.
+"""Genera memoria-entrega-1-v0.6.pdf a partir de memoria.md.
 
 Uso (desde la raíz del repositorio):
     pip install markdown
@@ -52,7 +52,7 @@ if not chrome:
 with tempfile.TemporaryDirectory() as tmp:
     page = pathlib.Path(tmp) / "memoria.html"
     page.write_text(doc, encoding="utf-8")
-    out = HERE / "memoria-hito-seguimiento-v0.6.pdf"
+    out = HERE / "memoria-entrega-1-v0.6.pdf"
     subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--allow-file-access-from-files",
                     "--no-pdf-header-footer", f"--print-to-pdf={out}", page.as_uri()], check=True,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
