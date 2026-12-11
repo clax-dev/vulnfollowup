@@ -16,13 +16,14 @@
 ## Decisiones tomadas
 - Despliegue automático del front desde GitHub Actions a Vercel (no desde la integración propia de Vercel), para que nada se publique sin pasar lint, tests y auditoría.
 - El backend y la base de datos se despliegan en la entrega 2 (#6).
-- El importador JSON (#19) pasa a la entrega 2. Ya están preparados el formato y los ficheros de ejemplo (`data/`), y la memoria lo marca como pendiente.
+- Al revisar los requisitos del hito de seguimiento se completa lo que faltaba antes de entregar: importador JSON asíncrono con rollback (#19), API sobre HTTPS con un perfil `ssl` (D-029), colección de Postman en `backend/tests` ejecutada con Newman en el CI, casos de uso con diagramas de flujo, wireframes en `docs/ui` y README técnico en inglés.
 - Datos de demostración y test de concurrencia con `@Version` incluidos en la entrega, con CI del backend en GitHub Actions.
 
 ## Tareas hasta la próxima reunión
 | Tarea | Responsable | Issue | Fecha |
 |---|---|---|---|
-| Importador JSON asíncrono con rollback e informe de errores | Jorge | #19 | Febrero |
+| Publicar el prototipo móvil en Figma y añadir el enlace al README | Yoel | | Febrero |
+| HTTPS por defecto en los clientes web y Android | Jorge, Yoel | | Febrero |
 | App Android: filtros, cambio de estado, Room y APK | Yoel | #26 | Febrero |
 | Docker Compose completo y secretos fuera de la configuración | Jorge | #6 | Febrero |
 | Sostenibilidad: implementar paginación y caché y medir el "después" | | #23 | Febrero |

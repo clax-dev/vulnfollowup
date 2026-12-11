@@ -5,3 +5,7 @@ spring.datasource.password=
 # Para generar uno en PowerShell:
 # [Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }))
 jwt.secret=
+
+# Contraseña del certificado HTTPS (solo si arrancas con el perfil "ssl").
+# Tiene que ser la misma que pusiste en keytool al generar certs/vulnfollowup.p12 (ver README).
+SSL_KEYSTORE_PASSWORD=

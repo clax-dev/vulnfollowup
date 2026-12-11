@@ -8,7 +8,7 @@ Enunciado: el PDF del proyecto (los apartados citados aquí son los suyos).
 - **Entrega 2 · febrero (fecha por confirmar):** 100 % + defensa. Tag `v1.0` en `main`.
 - Congelación 2 días antes de cada entrega: solo arreglos y documentación.
 
-**Pendiente de confirmar con el profesor:** qué cuenta como 60 % en cada módulo y la fecha de febrero.
+Requisitos del 60 %: documento del Hito de Seguimiento (entrega en un zip con el repositorio y la memoria en PDF). Pendiente de confirmar la fecha de febrero.
 
 ---
 
