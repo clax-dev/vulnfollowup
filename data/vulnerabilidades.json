@@ -88,5 +88,246 @@
       "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:L/A:N",
       "score": 6.5
     }
+  },
+  {
+    "identifier": "VF-2026-106",
+    "title": "Contraseña del Wi-Fi de invitados sin cambiar desde 2023",
+    "description": "La red de invitados usa la misma clave desde hace tres años y la conocen antiguos empleados.",
+    "references": null,
+    "targetDate": "2027-02-28",
+    "assets": [
+      "vpn-edge"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "score": 4.3
+    }
+  },
+  {
+    "identifier": "VF-2026-107",
+    "title": "Panel de administración del ERP accesible desde internet",
+    "description": "La ruta /admin del ERP responde desde fuera de la VPN.",
+    "references": null,
+    "targetDate": "2027-02-28",
+    "assets": [
+      "erp-facturacion"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:N",
+      "score": 8.1
+    }
+  },
+  {
+    "identifier": "VF-2026-108",
+    "title": "Cookies de sesión sin el atributo Secure",
+    "description": "Las cookies del portal de clientes se envían también por HTTP.",
+    "references": null,
+    "targetDate": "2027-02-28",
+    "assets": [
+      "web-01"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:L/I:N/A:N",
+      "score": 3.1
+    }
+  },
+  {
+    "identifier": "VF-2026-109",
+    "title": "Librería jQuery 1.12 con fallos conocidos",
+    "description": "El portal de RRHH carga una versión de jQuery con fallos de XSS conocidos.",
+    "references": null,
+    "targetDate": "2027-02-28",
+    "assets": [
+      "portal-rrhh"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+      "score": 6.1
+    }
+  },
+  {
+    "identifier": "VF-2026-110",
+    "title": "Copias de seguridad sin probar su restauración",
+    "description": "Nunca se ha probado a restaurar una copia: no se sabe si funcionan.",
+    "references": null,
+    "targetDate": "2027-02-28",
+    "assets": [
+      "nas-backup"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:L/AC:H/PR:H/UI:N/S:U/C:N/I:N/A:H",
+      "score": 4.1
+    }
+  },
+  {
+    "identifier": "VF-2026-111",
+    "title": "Usuarios de antiguos empleados activos en el directorio",
+    "description": "Hay 4 cuentas de personas que ya no trabajan en la empresa sin desactivar.",
+    "references": null,
+    "targetDate": "2027-02-28",
+    "assets": [
+      "dc-01"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:L/A:N",
+      "score": 8.2
+    }
+  },
+  {
+    "identifier": "VF-2026-112",
+    "title": "Sin registro de accesos en la base de datos de clientes",
+    "description": "La base de datos no guarda quién consulta los datos personales.",
+    "references": null,
+    "targetDate": "2027-02-28",
+    "assets": [
+      "db-clientes"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:H/UI:N/S:U/C:L/I:N/A:N",
+      "score": 2.2
+    }
+  },
+  {
+    "identifier": "VF-2026-113",
+    "title": "Dependencias del pipeline sin fijar por versión",
+    "description": "El pipeline instala la última versión de algunas herramientas sin fijarla, lo que permite ataques a la cadena de suministro.",
+    "references": null,
+    "targetDate": "2027-02-28",
+    "assets": [
+      "ci-pipeline"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:H/A:N",
+      "score": 6.5
+    }
+  },
+  {
+    "identifier": "VF-2026-114",
+    "title": "API sin límite de peticiones por cliente",
+    "description": "Un cliente puede lanzar miles de peticiones por segundo y dejar la API sin servicio.",
+    "references": null,
+    "targetDate": "2027-02-28",
+    "assets": [
+      "api-gateway"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+      "score": 7.5
+    }
+  },
+  {
+    "identifier": "VF-2026-115",
+    "title": "Mensajes de error con trazas internas",
+    "description": "Los errores 500 del ERP muestran la traza de Java con rutas y versiones internas.",
+    "references": null,
+    "targetDate": "2027-02-28",
+    "assets": [
+      "erp-facturacion"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "score": 5.3
+    }
+  },
+  {
+    "identifier": "VF-2026-116",
+    "title": "Correo sin cifrado TLS obligatorio entre servidores",
+    "description": "El servidor de correo acepta entregar mensajes a otros dominios sin cifrar.",
+    "references": null,
+    "targetDate": "2027-02-28",
+    "assets": [
+      "correo-corporativo"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "score": 3.7
+    }
+  },
+  {
+    "identifier": "VF-2026-117",
+    "title": "Impresoras con el servicio SNMP v1 activo",
+    "description": "Las impresoras responden a SNMP v1 con la comunidad 'public'.",
+    "references": null,
+    "targetDate": "2027-02-28",
+    "assets": [
+      "impresoras-oficina"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:A/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+      "score": 4.3
+    }
+  },
+  {
+    "identifier": "VF-2026-118",
+    "title": "Formulario de contacto sin CAPTCHA",
+    "description": "El formulario del portal se usa para enviar spam de forma automática.",
+    "references": null,
+    "targetDate": "2027-02-28",
+    "assets": [
+      "web-01"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+      "score": 5.3
+    }
+  },
+  {
+    "identifier": "VF-2026-119",
+    "title": "Claves SSH compartidas entre administradores",
+    "description": "Los administradores usan la misma clave SSH para entrar en los servidores.",
+    "references": null,
+    "targetDate": "2027-02-28",
+    "assets": [
+      "web-01",
+      "nas-backup"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:N",
+      "score": 6.8
+    }
+  },
+  {
+    "identifier": "VF-2026-120",
+    "title": "Política de contraseñas débil en el portal de RRHH",
+    "description": "Se permiten contraseñas de 6 caracteres sin ninguna otra regla.",
+    "references": null,
+    "targetDate": "2027-02-28",
+    "assets": [
+      "portal-rrhh"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+      "score": 4.8
+    }
+  },
+  {
+    "identifier": "VF-2026-121",
+    "title": "Sin antivirus actualizado en el controlador de dominio",
+    "description": "Las firmas del antivirus del controlador de dominio llevan dos meses sin actualizarse.",
+    "references": null,
+    "targetDate": "2027-02-28",
+    "assets": [
+      "dc-01"
+    ],
+    "cvss": {
+      "cvssVersion": "3.1",
+      "vector": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:L",
+      "score": 5.3
+    }
   }
 ]

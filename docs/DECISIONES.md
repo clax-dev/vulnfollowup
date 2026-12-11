@@ -284,7 +284,23 @@ La memoria premia justificar las alternativas descartadas.
 - Alternativas descartadas y por qué: escribir la contraseña en el `docker-compose.yml`, porque acabaría en el repositorio.
 - Consecuencias: PostgreSQL local sigue siendo válido (opción B del README). Queda en #6 dockerizar el backend y sacar los secretos a ficheros.
 
-## D-029 · <título>
+## D-029 · HTTPS con un perfil `ssl` y certificado autofirmado generado con keytool
+- Fecha: 11/12/2026
+- Responsable: Jorge (con Guille)
+- Contexto: el hito pide la API sobre HTTPS con un certificado en local. Los clientes en desarrollo (web en `localhost:5173` y Android en el emulador con `10.0.2.2:8080`) usan HTTP y no confían en un certificado autofirmado.
+- Decisión: perfil `ssl` (`application-ssl.properties`) con HTTPS en el puerto 8443 y un almacén PKCS12 generado con `keytool`. La contraseña va en `application-local.properties` (ignorado) y el `.p12` no se sube (`*.p12` en `.gitignore`). Sin el perfil, la API sigue en HTTP 8080 para los clientes. El CI genera un certificado temporal y pasa la colección de Postman contra HTTPS.
+- Alternativas descartadas y por qué: HTTPS siempre activo, porque rompía el emulador de Android y el desarrollo del front hasta que confíen en el certificado. Subir el `.p12` al repositorio, porque contiene la clave privada.
+- Consecuencias: para la entrega 2 hay que hacer que los clientes confíen en el certificado (o usar uno de una autoridad al desplegar) y activar HTTPS por defecto.
+
+## D-030 · Importación JSON en segundo plano, en una sola transacción
+- Fecha: 11/12/2026
+- Responsable: Jorge
+- Contexto: el hito pide importar un fichero con 20 o más vulnerabilidades, validarlo, hacer rollback completo si algo falla, devolver un informe y ejecutar la tarea pesada en segundo plano.
+- Decisión: `POST /api/imports/vulnerabilities` responde `202` con un `jobId` y manda el trabajo a un `ExecutorService` de 2 hilos fijos. El hilo trabajador abre una única transacción (`ImportTransactionService`): valida todos los elementos, guarda reutilizando el alta normal y, ante cualquier error, lanza una `RuntimeException` para el rollback. El estado de los trabajos vive en un `ConcurrentHashMap` con objetos inmutables (recurso compartido entre los hilos de Tomcat y los del pool). El resultado se registra en `audit_logs` con un DAO JDBC, fuera de la transacción, para que quede constancia aunque haya rollback. Los activos van por nombre en el fichero.
+- Alternativas descartadas y por qué: importar en la propia petición (bloquea el hilo de Tomcat con ficheros grandes); guardar las correctas y saltar las erróneas (el enunciado pide todo o nada); `newCachedThreadPool` (sin límite de hilos: riesgo de denegación de servicio); `HashMap` con `synchronized` en todos los métodos (funciona, pero bloquea las consultas de estado mientras se actualiza otro trabajo).
+- Consecuencias: el estado de los trabajos se pierde al reiniciar el servidor (está en memoria). Para la entrega 2 se puede guardar en una tabla.
+
+## D-031 · <título>
 - Fecha:
 - Responsable:
 - Contexto:

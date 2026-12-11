@@ -34,3 +34,7 @@ local.properties
 *.aab
 *.keystore
 *.jks
+
+# Certificados HTTPS locales (backend/certs/*.p12): contienen la clave privada
+*.p12
+*.jks
